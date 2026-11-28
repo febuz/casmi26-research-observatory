@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-11-28T17:35:39.407284+00:00",
+  "snapshot_at": "2026-11-28T17:38:43.144440+00:00",
   "source_snapshot_at": "2026-11-23T12:11:54.655219+00:00",
   "code_commit": "bb6f78259ffa88839e94a53d634152dbf74dac21",
   "components": [
@@ -203,54 +203,6 @@
     "notebook": "https://www.kaggle.com/code/develuse/casmi26-context-policy-diagnostic"
   },
   "events": [
-    {
-      "time": "2026-11-28T09:20:30.163969+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "2d813aa32a33f8b6abd5de9a8f9ef28de5c2fbca",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
-    {
-      "time": "2026-11-28T09:23:33.546775+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "34aea23a96cb4602e533852178cde242fdf78ffc",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
-    {
-      "time": "2026-11-28T09:26:36.937565+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "af622716f658bbfcec626aac034e0cea907bb97b",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
-    {
-      "time": "2026-11-28T10:15:07.411473+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "616fec4dd378824acad31b43373b82816560b112",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
     {
       "time": "2026-11-28T10:37:37.584001+00:00",
       "type": "artifact_change_observed",
@@ -1398,6 +1350,60 @@
     {
       "time": "2026-11-28T17:35:39.406720+00:00",
       "type": "artifact_change_observed",
+      "component_ids": [],
+      "commit": "bb6f78259ffa88839e94a53d634152dbf74dac21",
+      "hashes": {
+        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
+        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
+        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
+      },
+      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
+    },
+    {
+      "event_id": "registry-5bed13c13b34ad8b6ed96e914707eda2bb853f49ada5a5c1a968192c38a30ab3",
+      "time": "2026-11-28T17:38:43.143571+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "bb6f78259ffa88839e94a53d634152dbf74dac21",
+      "run_id": "2026-11-24.V22.H2eSpec.PCP300.BIO5",
+      "metrics": {
+        "public_lb_score": 0.353
+      },
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "event_id": "registry-0999c47189457b1b2dad360c7725948d6550cae48183aed83b79c70cee5c0761",
+      "time": "2026-11-28T17:38:43.143734+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "bb6f78259ffa88839e94a53d634152dbf74dac21",
+      "run_id": "2026-11-24.V22.H2eSpec.PCP300.M1only",
+      "metrics": {
+        "public_lb_score": 0.353
+      },
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "event_id": "registry-d2bf09f171c07be576c6025a4a0cf7efb52928840ae383a527c23f0ebc9c639a",
+      "time": "2026-11-28T17:38:43.143745+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "bb6f78259ffa88839e94a53d634152dbf74dac21",
+      "run_id": "2026-11-24.V22.H2eSpec.PCP300.noBIO5",
+      "metrics": {
+        "public_lb_score": 0.349
+      },
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "time": "2026-11-28T17:38:43.144226+00:00",
+      "type": "event_stream_updated",
       "component_ids": [],
       "commit": "bb6f78259ffa88839e94a53d634152dbf74dac21",
       "hashes": {
