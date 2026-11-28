@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-11-28T16:45:35.437749+00:00",
+  "snapshot_at": "2026-11-28T16:47:38.265596+00:00",
   "source_snapshot_at": "2026-11-23T12:11:54.655219+00:00",
   "code_commit": "97cca01a9de963f36750f1a6277eb5b7c931f7d7",
   "components": [
@@ -203,30 +203,6 @@
     "notebook": "https://www.kaggle.com/code/develuse/casmi26-context-policy-diagnostic"
   },
   "events": [
-    {
-      "time": "2026-11-28T04:01:55.522662+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "80421b4a79d959f32617bd7504733bde14884c33",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
-    {
-      "time": "2026-11-28T04:02:58.029077+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "f6c4dd67ad756bb66cec8f5fb9c6e0e5dd1a8dfd",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
     {
       "time": "2026-11-28T04:10:03.338272+00:00",
       "type": "artifact_change_observed",
@@ -1400,6 +1376,30 @@
     {
       "time": "2026-11-28T16:45:35.437222+00:00",
       "type": "artifact_change_observed",
+      "component_ids": [],
+      "commit": "97cca01a9de963f36750f1a6277eb5b7c931f7d7",
+      "hashes": {
+        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
+        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
+        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
+      },
+      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
+    },
+    {
+      "event_id": "registry-26cc2b75bb0d2733c2040e2493aa319c66cab117407c9daaa084680231860126",
+      "time": "2026-11-28T16:47:38.264982+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "97cca01a9de963f36750f1a6277eb5b7c931f7d7",
+      "run_id": "2026-11-28.FPNetV7.Seed2.Colab",
+      "metrics": {},
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "time": "2026-11-28T16:47:38.265388+00:00",
+      "type": "event_stream_updated",
       "component_ids": [],
       "commit": "97cca01a9de963f36750f1a6277eb5b7c931f7d7",
       "hashes": {
