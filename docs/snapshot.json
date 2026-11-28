@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-11-28T22:10:38.794266+00:00",
+  "snapshot_at": "2026-11-28T22:24:48.285680+00:00",
   "source_snapshot_at": "2026-11-23T12:11:54.655219+00:00",
   "code_commit": "133e43a284f52097a65f6a53ac222d07fbbee827",
   "components": [
@@ -203,42 +203,6 @@
     "notebook": "https://www.kaggle.com/code/develuse/casmi26-context-policy-diagnostic"
   },
   "events": [
-    {
-      "time": "2026-11-28T15:05:27.514414+00:00",
-      "type": "event_stream_updated",
-      "component_ids": [],
-      "commit": "070e0ded1937def66e127d75a97c9402419e14ae",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
-    {
-      "event_id": "registry-3a1e7cc97196c6c6e4910af41b2cd769b2fad2c0ddb311bfa6744743c53e503f",
-      "time": "2026-11-28T15:12:36.742008+00:00",
-      "type": "registry_record_updated",
-      "component_ids": [
-        "VAL-01"
-      ],
-      "commit": "070e0ded1937def66e127d75a97c9402419e14ae",
-      "run_id": "2026-11-28.V26f.V26e.Pad57.TriModal",
-      "metrics": {},
-      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
-    },
-    {
-      "time": "2026-11-28T15:12:36.743358+00:00",
-      "type": "event_stream_updated",
-      "component_ids": [],
-      "commit": "070e0ded1937def66e127d75a97c9402419e14ae",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
     {
       "time": "2026-11-28T15:22:44.132038+00:00",
       "type": "artifact_change_observed",
@@ -1402,6 +1366,44 @@
     {
       "time": "2026-11-28T22:10:38.792561+00:00",
       "type": "artifact_change_observed",
+      "component_ids": [],
+      "commit": "133e43a284f52097a65f6a53ac222d07fbbee827",
+      "hashes": {
+        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
+        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
+        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
+      },
+      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
+    },
+    {
+      "event_id": "registry-80b22eb21a26310e7983e63e90df9c23c3e64eaac88710338dfeac6217fd178e",
+      "time": "2026-11-28T22:24:48.284923+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "133e43a284f52097a65f6a53ac222d07fbbee827",
+      "run_id": "2026-11-28.CAS9.30M.V1",
+      "metrics": {
+        "cv_holdout_mrr25": 0.8125912935481027
+      },
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "event_id": "registry-ad27a72370633bc83e7643036f7afc6f712fd2a9570618a43a9d88b4e1825583",
+      "time": "2026-11-28T22:24:48.284991+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "133e43a284f52097a65f6a53ac222d07fbbee827",
+      "run_id": "2026-11-28.CAS9.V2.SYMMETRIC025.FAMILY",
+      "metrics": {},
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "time": "2026-11-28T22:24:48.285457+00:00",
+      "type": "event_stream_updated",
       "component_ids": [],
       "commit": "133e43a284f52097a65f6a53ac222d07fbbee827",
       "hashes": {
