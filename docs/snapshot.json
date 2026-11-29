@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-11-29T10:23:54.896905+00:00",
+  "snapshot_at": "2026-11-29T14:14:05.322861+00:00",
   "source_snapshot_at": "2026-11-23T12:11:54.655219+00:00",
   "code_commit": "5d47a3a9e43f5d61fe79f4980af7ea0d38dc4690",
   "components": [
@@ -203,30 +203,6 @@
     "notebook": "https://www.kaggle.com/code/develuse/casmi26-context-policy-diagnostic"
   },
   "events": [
-    {
-      "time": "2026-11-28T16:16:49.583445+00:00",
-      "type": "event_stream_updated",
-      "component_ids": [],
-      "commit": "d37ef5c46b621337f2c2dd216b8d17681e467a32",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
-    {
-      "event_id": "registry-911876face311ac264ec742042f7073d07021ccd687e3ef33fd2cca4d61faa84",
-      "time": "2026-11-28T16:17:52.474272+00:00",
-      "type": "registry_record_updated",
-      "component_ids": [
-        "VAL-01"
-      ],
-      "commit": "ada369c12e0bb961852fd49f55d002988874a86e",
-      "run_id": "2026-11-28.V27.ExtLib.TrainOnly.Screen.v4",
-      "metrics": {},
-      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
-    },
     {
       "time": "2026-11-28T16:17:52.474968+00:00",
       "type": "artifact_change_observed",
@@ -1406,6 +1382,30 @@
     {
       "time": "2026-11-29T10:23:54.896602+00:00",
       "type": "artifact_change_observed",
+      "component_ids": [],
+      "commit": "5d47a3a9e43f5d61fe79f4980af7ea0d38dc4690",
+      "hashes": {
+        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
+        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
+        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
+      },
+      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
+    },
+    {
+      "event_id": "registry-f4effa834fcb36ac1e9cd6d14ddbe0bdf13f6014cbaa6ba0e698fff8c4121185",
+      "time": "2026-11-29T14:14:05.318638+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "5d47a3a9e43f5d61fe79f4980af7ea0d38dc4690",
+      "run_id": "2026-11-28.V26f.V26e.Pad57.TriModal.v2",
+      "metrics": {},
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "time": "2026-11-29T14:14:05.322356+00:00",
+      "type": "event_stream_updated",
       "component_ids": [],
       "commit": "5d47a3a9e43f5d61fe79f4980af7ea0d38dc4690",
       "hashes": {
