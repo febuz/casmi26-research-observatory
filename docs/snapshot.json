@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-11-30T18:26:33.882415+00:00",
+  "snapshot_at": "2026-11-30T19:39:27.458892+00:00",
   "source_snapshot_at": "2026-11-23T12:11:54.655219+00:00",
   "code_commit": "f5171cfbcfd23875a34a93327c1f4174421f9ad8",
   "components": [
@@ -203,30 +203,6 @@
     "notebook": "https://www.kaggle.com/code/develuse/casmi26-context-policy-diagnostic"
   },
   "events": [
-    {
-      "time": "2026-11-28T20:44:32.092895+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "3ad8fd5042495e6cce4d92d0b0d320935991ebd7",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
-    {
-      "time": "2026-11-28T21:27:02.727874+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "ed732bf4c8481a090604d6330b0119ead58b091e",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
     {
       "time": "2026-11-28T21:46:14.448659+00:00",
       "type": "artifact_change_observed",
@@ -1398,6 +1374,30 @@
     {
       "time": "2026-11-30T18:26:33.882179+00:00",
       "type": "artifact_change_observed",
+      "component_ids": [],
+      "commit": "f5171cfbcfd23875a34a93327c1f4174421f9ad8",
+      "hashes": {
+        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
+        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
+        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
+      },
+      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
+    },
+    {
+      "event_id": "registry-3ff86f1104fdc852324256a62bc31ae515cffbfef246656ad5597cf7ad835547",
+      "time": "2026-11-30T19:39:27.455484+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "f5171cfbcfd23875a34a93327c1f4174421f9ad8",
+      "run_id": "2026-11-30.v30.isomer-ablation",
+      "metrics": {},
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "time": "2026-11-30T19:39:27.458699+00:00",
+      "type": "event_stream_updated",
       "component_ids": [],
       "commit": "f5171cfbcfd23875a34a93327c1f4174421f9ad8",
       "hashes": {
