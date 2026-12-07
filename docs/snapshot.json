@@ -1,5 +1,5 @@
 {
-  "snapshot_at": "2026-12-07T23:39:05.934956+00:00",
+  "snapshot_at": "2026-12-07T23:46:11.775657+00:00",
   "source_snapshot_at": "2026-11-23T12:11:54.655219+00:00",
   "code_commit": "6060b17ed1161f8de493908de8c991d44169325a",
   "components": [
@@ -203,30 +203,6 @@
     "notebook": "https://www.kaggle.com/code/develuse/casmi26-context-policy-diagnostic"
   },
   "events": [
-    {
-      "time": "2026-11-28T22:48:13.713744+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "90908f0dbfab67f6b4e63e12f78cbb3db9de4f4f",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
-    {
-      "time": "2026-11-28T23:19:32.766359+00:00",
-      "type": "artifact_change_observed",
-      "component_ids": [],
-      "commit": "2ccb70f9713b9e0bde04a3a7fe1893092394316f",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
     {
       "time": "2026-11-29T00:36:20.140292+00:00",
       "type": "artifact_change_observed",
@@ -1395,6 +1371,30 @@
     },
     {
       "time": "2026-12-07T23:39:05.934756+00:00",
+      "type": "event_stream_updated",
+      "component_ids": [],
+      "commit": "6060b17ed1161f8de493908de8c991d44169325a",
+      "hashes": {
+        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
+        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
+        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
+      },
+      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
+    },
+    {
+      "event_id": "registry-146047ff284128e6d0f6f0777567a09b5caae77b9d9f7a771a15264fed6a7d5f",
+      "time": "2026-12-07T23:46:11.775349+00:00",
+      "type": "registry_record_updated",
+      "component_ids": [
+        "VAL-01"
+      ],
+      "commit": "6060b17ed1161f8de493908de8c991d44169325a",
+      "run_id": "2026-12-08.V39bb-V39s-ICEGL-FastV4-GPU",
+      "metrics": {},
+      "message": "Registryrecord gewijzigd. Dit is een geregistreerde uitkomst; onafhankelijke review en meetbereik blijven afzonderlijk te controleren."
+    },
+    {
+      "time": "2026-12-07T23:46:11.775566+00:00",
       "type": "event_stream_updated",
       "component_ids": [],
       "commit": "6060b17ed1161f8de493908de8c991d44169325a",
