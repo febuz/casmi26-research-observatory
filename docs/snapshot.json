@@ -1,7 +1,7 @@
 {
-  "snapshot_at": "2026-12-01T08:11:04.782329+00:00",
+  "snapshot_at": "2026-12-07T01:23:57.862539+00:00",
   "source_snapshot_at": "2026-11-23T12:11:54.655219+00:00",
-  "code_commit": "ad508045fb410fe6638bf199479dca42e0113f45",
+  "code_commit": "7d13d09d9169fba98ba7009c74232045ba865887",
   "components": [
     {
       "id": "UI-01",
@@ -203,18 +203,6 @@
     "notebook": "https://www.kaggle.com/code/develuse/casmi26-context-policy-diagnostic"
   },
   "events": [
-    {
-      "time": "2026-11-28T22:25:50.929252+00:00",
-      "type": "event_stream_updated",
-      "component_ids": [],
-      "commit": "133e43a284f52097a65f6a53ac222d07fbbee827",
-      "hashes": {
-        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
-        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
-        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
-      },
-      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
-    },
     {
       "time": "2026-11-28T22:27:54.162023+00:00",
       "type": "artifact_change_observed",
@@ -1404,6 +1392,18 @@
         "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
       },
       "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
+    },
+    {
+      "time": "2026-12-07T01:23:57.862381+00:00",
+      "type": "artifact_change_observed",
+      "component_ids": [],
+      "commit": "7d13d09d9169fba98ba7009c74232045ba865887",
+      "hashes": {
+        "lineage": "b6dc69437305fe7dbc90e92a739beef1a6b857f9cf551ce429a3fe26211740c2",
+        "policy": "9bc47a67b16843f8ee0baee7dda4aa81a727fcdcc036d395f86026064b272562",
+        "source_guard": "9ee9795e2dee46b80d10df9e12716591af8032fa8b100e38301d0e9d986f0cd7"
+      },
+      "message": "Wijziging in aangesloten bewijsbestanden of Git HEAD waargenomen; inhoudelijke effectmeting afzonderlijk bekijken."
     }
   ],
   "glossary": [
@@ -1667,7 +1667,7 @@
   "public_scope": "Gecontroleerde momentopname; geen ruwe datasets, secrets, privélogs of testlabels. Geen live Kaggle-accountkoppeling.",
   "git_snapshots": [
     {
-      "sha": "ad508045fb410fe6638bf199479dca42e0113f45",
+      "sha": "7d13d09d9169fba98ba7009c74232045ba865887",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1700,11 +1700,79 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-04.V39l.VT-RawFP.v2",
+          "public_mrr": 0.376
         }
       ]
     },
     {
-      "sha": "c5b6277295bc30c7d6cf497d13a33d284cddcd87",
+      "sha": "8b3370f6e868192979df861cfc5ecf10a7ecbf36",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1737,11 +1805,79 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-04.V39l.VT-RawFP.v2",
+          "public_mrr": 0.376
         }
       ]
     },
     {
-      "sha": "5db7b1f0b7272163c1c54363e920cf4043ab637e",
+      "sha": "e887b13c04b7c76dcbf84aa47501abcc2f2fcdb0",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1774,11 +1910,79 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-04.V39l.VT-RawFP.v2",
+          "public_mrr": 0.376
         }
       ]
     },
     {
-      "sha": "18ae24e8309d57178ce97eb6d372d8707bf63e4f",
+      "sha": "a1749c8517577c0d33b0edb0ae329a0a008347c2",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1811,11 +2015,79 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-04.V39l.VT-RawFP.v2",
+          "public_mrr": 0.376
         }
       ]
     },
     {
-      "sha": "622ea06f5da6c8c1900e76c95570eeba1977d4bf",
+      "sha": "dde3cdd570a64df963624e5b94319cd68bee0968",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1848,11 +2120,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "f5171cfbcfd23875a34a93327c1f4174421f9ad8",
+      "sha": "a1d53299ca44b5760b5c8c0a933e2183db736877",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1885,11 +2221,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "3c2e2c2c06a93e77c8f1fd9edb841d5da338cad0",
+      "sha": "c285e5c74370e5fcc0a3070d533132cf2eb7f687",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1922,11 +2322,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "df59e06253ee81f330ee77acc8b22336a1b5d53e",
+      "sha": "2569edc2d0a7795d359394eefde4630fe9f36cff",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1959,11 +2423,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "937d7e7d8703d28861fd7f3818a75f2821893d9c",
+      "sha": "2be18f83765cd5946534fc4e7a58976795e476d2",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -1996,11 +2524,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "bce1390d426762ca959081a5ec0da926d896f82b",
+      "sha": "307b10483eedc40b44d611211307bc31a82a7518",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2033,11 +2625,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "d360170b8384ca805afe336ddc7f6f5d482f500f",
+      "sha": "02cad3ba46a60d11e3e3be4eac97cb113e252f32",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2070,11 +2726,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "b886759596f88312337d6b6898d4933380a66431",
+      "sha": "f7f7048ae5669c24b4c8087d03b0b7e23cd65303",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2107,11 +2827,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "c4cbc1f7822cb4768aac23512bef8936869e1700",
+      "sha": "165d8ebce91e5b7428078ebc5ced63d716841d7f",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2144,11 +2928,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "6ef4e7937fabbd9b702c96e9061e50e4d64bd134",
+      "sha": "3017fe652f435e7a8098c92c143d51beb2a0b2f5",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2181,11 +3029,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "a568d1db5c5446dd571cb31e6e15b8c913d1bab2",
+      "sha": "6677b43dc41e0d1020a4fad9f9214f515877465a",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2218,11 +3130,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "a5889325599e8593f79c73bf45d9f7d90e1da5d6",
+      "sha": "71e2f6c3999edc8227bca432dc0fb1ab83d59eb9",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2255,11 +3231,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "7dd6a2e132de2f50488309cd5930f77c3d430d68",
+      "sha": "a5cff69fa5eb97308f678de4d33d441ce968d555",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2292,11 +3332,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "df3f5ed8b1d7de359211d4c4356e89efeb0bdb65",
+      "sha": "953c4b7a066f1b07a49fd531edb6a93b71499bee",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2329,11 +3433,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "be96cff42b70ffa5b6c6219e19f0b423dbd0c75b",
+      "sha": "4d60fc449d83d99b84ad734e2bb186342ed44c31",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2366,11 +3534,75 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     },
     {
-      "sha": "e549b89ec2a74c5ffcf632f49c02dc3bb3c404aa",
+      "sha": "1070823b9b56becd43528dfa0113799f6015d48e",
       "scores": [
         {
           "version": "2026-11-18.execution_repair.full.v1",
@@ -2403,6 +3635,70 @@
         {
           "version": "2026-11-22.v9.official.v2",
           "public_mrr": 0.313
+        },
+        {
+          "version": "2026-11-30.v31d.official",
+          "public_mrr": 0.325
+        },
+        {
+          "version": "V39e-V33a-Knownness-K2-Lock",
+          "public_mrr": 0.354
+        },
+        {
+          "version": "V39f-V33a-Knownness-K2-NoLock",
+          "public_mrr": 0.353
+        },
+        {
+          "version": "2026-12-01.v32c.official-observation",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-01.v35a.official",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V33a",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-02.daily-observation.V34a",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-02.daily-observation.V35a",
+          "public_mrr": 0.381
+        },
+        {
+          "version": "2026-12-02.daily-observation.V32c",
+          "public_mrr": 0.344
+        },
+        {
+          "version": "2026-12-03.observation.official-59269170",
+          "public_mrr": 0.379
+        },
+        {
+          "version": "2026-12-03.observation.official-59266468",
+          "public_mrr": 0.377
+        },
+        {
+          "version": "2026-12-03.observation.official-59266448",
+          "public_mrr": 0.38
+        },
+        {
+          "version": "2026-12-03.observation.official-59265423",
+          "public_mrr": 0.384
+        },
+        {
+          "version": "2026-12-03.observation.official-59232085",
+          "public_mrr": 0.378
+        },
+        {
+          "version": "2026-12-03.observation.official-59219019",
+          "public_mrr": 0.385
+        },
+        {
+          "version": "2026-12-03.observation.official-59042373",
+          "public_mrr": 0.381
         }
       ]
     }
