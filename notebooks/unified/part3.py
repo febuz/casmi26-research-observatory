@@ -185,15 +185,18 @@ if DATA:
 
 # =============================================================== M8 (38-41)
 md(r"""
-## M8 (cells 38-41): **definition pending**
-The owner-defined name and function of M8 were not found in the uploaded notebooks, nor in the repositories I could search.
-Older notes mention GNPS, but that does not establish M8. So M8 is a registered **slot**: no feature columns, `UNKNOWN` status,
-provably neutral. Cell 40 contains a *provisional, disabled* adapter (analog spectral-library matching with modified cosine) that
-exists because a public spectral library is an obvious candidate for M8; it is registered as `M8P`, never as `M8`.
-Replace the slot with `define_module("M8", ...)` once the definition is confirmed.
+## M8 Analogue support via spectral neighbours (cells 38-41)
+Definition from the project monograph (ch. 120 section 4, ch. 122): per query take the top-k **spectral neighbours among the training library**
+(cosine on sqrt-intensity fragment + neutral-loss bins; the query is never its own neighbour; held-out identities are masked) and score each candidate by its
+structural similarity to those neighbours: `snas_w` (cosine²-weighted mean Tanimoto), `snas_max`, and `snas_rule` (best `s*T` among neighbours whose formula
+difference is a mined biotransformation rule, Delta != 0, top-200 rules from library pairs with T >= 0.4; rules are mined with all dev identities excluded).
+No licence risk: the source is already in the competition data. Status `UNKNOWN` (evidence only).
+
+**Open naming question:** the repository also calls the later *automatic decision layer* (routing/abstention) "M8". That is a policy over finished rankings, not a feature
+module, and is not implemented here. Please confirm which meaning governs the name M8.
 """)
 code(r"""
-# Cell 39: PendingModule slot
+# Cell 39: PendingModule (slot mechanism for modules whose definition does not exist yet) and formula-difference helpers
 class PendingModule(Module):
     defined = False
     def __init__(self, name, note): self.name = name; self.note = note
@@ -201,60 +204,60 @@ class PendingModule(Module):
     def transform(self, pairs, upstream=None):
         P = len(pairs); return ModuleResult(self.name, sparse.csr_matrix((P, 0), dtype=np.float32), [], np.zeros(P, np.int8), np.zeros(P, np.float32),
                                             dict(pending=True, note=self.note)).validate(P)
-register(PendingModule("M8", "definition not provided; slot is neutral"))
+_FORMULA = re.compile(r"([A-Z][a-z]?)(\d*)")
+_FC: Dict[str, dict] = {}
+def formula_counts(key):
+    if key not in _FC: _FC[key] = {e: int(n or 1) for e, n in _FORMULA.findall(MOL[key]["formula"])}
+    return _FC[key]
+def formula_delta(a, b):
+    ca, cb = formula_counts(a), formula_counts(b); return tuple(sorted((e, ca.get(e, 0) - cb.get(e, 0)) for e in set(ca) | set(cb) if ca.get(e, 0) != cb.get(e, 0)))
+RULES: set = set()
+def mine_rules(n_sample=2000, exclude=frozenset()):
+    # library-vs-library neighbours (never dev identities): most frequent non-zero formula differences between related pairs (T >= snas_rule_tani)
+    ok = np.where(exclusion_mask(exclude))[0]; Vok = LIB.V[ok]; pos = {int(j): n for n, j in enumerate(ok)}
+    rng = np.random.default_rng(SEED); pick = rng.choice(ok, size=min(n_sample, len(ok)), replace=False); cnt = collections.Counter()
+    for i in pick:
+        sim = Vok @ LIB.V[i].T.toarray().ravel(); sim[pos[int(i)]] = -1; nn = ok[np.argsort(-sim)[: CFG["snas_k"]]]
+        T = tanimoto_csr(LIB.B[i], LIB.B[nn])[0]
+        for n_, t in zip(nn, T):
+            if t >= CFG["snas_rule_tani"] and LIB.keys[n_] != LIB.keys[i]:
+                d = formula_delta(LIB.keys[i], LIB.keys[n_])
+                if d: cnt[d] += 1
+    return {d for d, _ in cnt.most_common(CFG["snas_rule_top"])}, cnt.most_common(8)
 """)
 code(r"""
-# Cell 40: PROVISIONAL M8P (assumption, disabled by default): analog spectral-library matching via modified cosine
-def modified_cosine(a, b, tol=0.02):
-    (mza, ia, pa), (mzb, ib, pb) = a, b
-    if len(mza) == 0 or len(mzb) == 0: return 0.0
-    shift = pa - pb; cand = []
-    for i, (x, u) in enumerate(zip(mza, ia)):
-        for j, (y, v) in enumerate(zip(mzb, ib)):
-            if abs(x - y) <= tol or abs((x - y) - shift) <= tol: cand.append((u * v, i, j))
-    cand.sort(reverse=True); ui, uj, tot = set(), set(), 0.0
-    for s, i, j in cand:
-        if i in ui or j in uj: continue
-        ui.add(i); uj.add(j); tot += s
-    return float(tot / (np.linalg.norm(ia) * np.linalg.norm(ib) + 1e-12))
-
-class M8ProvisionalSpectralLibrary(Module):
-    name = "M8P"; sources = ("public:gnps",)
-    def __init__(self): self.lib = []
-    def feature_names(self): return ["analog_mcos_max", "analog_mcos_tani"]
-    def fit(self, pairs):
-        seen = set(); self.lib = []
-        for s, k, l in zip(pairs.spec_id, pairs.mol_key, pairs.label):
-            if l == 1 and s not in seen:
-                seen.add(s); mz, it = preprocess(SPECTRA[s]); self.lib.append((k, (mz, it, SPECTRA[s].precursor_mz)))
-        self.lib_fp = fp_matrix([k for k, _ in self.lib]) if self.lib else None; return self
+# Cell 40: M8 module (SNAS) and rule mining with all dev identities excluded
+class M8AnalogSupport(Module):
+    name = "M8"; _names = ["snas_w", "snas_max", "snas_rule", "n_neighbours", "top_neighbour_sim"]
+    def __init__(self): self.exclude = frozenset()
+    def feature_names(self): return self._names
+    def fit(self, pairs): self.exclude = exclusion_for(pairs); return self
     def transform(self, pairs, upstream=None):
-        F = np.zeros((len(pairs), 2), np.float32); cache = {}
+        F = np.zeros((len(pairs), 5), np.float32); nb = {}
         for i, (sid, key) in enumerate(zip(pairs.spec_id, pairs.mol_key)):
-            if sid not in cache: mz, it = preprocess(SPECTRA[sid]); cache[sid] = (mz, it, SPECTRA[sid].precursor_mz)
-            if self.lib_fp is None: continue
-            T = tanimoto_csr(fp_counts(key), self.lib_fp)[0]; best = bt = 0.0
-            for (lk, ls), t in zip(self.lib, T):
-                if lk == key: continue                                    # molecule-split safe: no self match
-                mc = modified_cosine(cache[sid], ls); best = max(best, mc); bt = max(bt, t * mc)
-            F[i] = [best, bt]
-        return make_result(self.name, F, self.feature_names(), real_assets=False, provisional=True)
-M8P = M8ProvisionalSpectralLibrary()
-if CFG["enable_provisional_m8"]:
-    require_source("public:gnps"); register(M8P)           # raises PermissionError in own_only
+            if sid not in nb: idx, sims = get_neighbours(sid, self.exclude); nb[sid] = (idx, sims, LIB.keys[idx], LIB.B[idx])
+            idx, sims, nkeys, nB = nb[sid]
+            if not len(idx): continue
+            T = tanimoto_csr(fp_counts(key), nB)[0]; w = sims ** 2
+            rule = max([float(s * t) for s, t, nk in zip(sims, T, nkeys) if formula_delta(key, nk) in RULES] or [0.0])
+            F[i] = [float((w * T).sum() / w.sum()), float(T.max()), rule, len(idx), float(sims[0])]
+        return make_result(self.name, F, self._names, real_assets=True)
+register(M8AnalogSupport())
+_t = time.time(); RULES, _top = mine_rules(exclude=DEV_KEYS); print(f"{len(RULES)} biotransformation rules mined in {time.time()-_t:.0f}s; most frequent:", _top[:5])
 """)
 code(r"""
-# Cell 41: M8 self-tests: slot neutrality and the provisional adapter (kept out of the pipeline unless enabled)
-if DATA:
-    rep, r = run_selftest(MODULES["M8"], *SPLIT); print(rep); assert r.X.shape[1] == 0 and set(r.status.tolist()) == {0}
-    m = copy.deepcopy(M8P).fit(SPLIT[0]); rr = m.transform(SPLIT[1]).validate(len(SPLIT[1])); print("M8P (provisional) signal:", list_percentile(rr, SPLIT[1]))
-    assert not ({k for k, _ in m.lib} & set(SPLIT[1].truth_key.tolist())), "library leak"
+# Cell 41: M8 self-test + leakage guard (neighbours of test queries never contain test identities, nor the query itself)
+rep, r = run_selftest(MODULES["M8"], *SPLIT); print(rep); print("signal:", list_percentile(r, SPLIT[1]))
+_ex = exclusion_for(SPLIT[0]); _test_truth = set(SPLIT[1].truth_key.tolist())
+for _q in SPLIT[1].spectra()[:25]:
+    _idx, _ = get_neighbours(_q, _ex); _nk = set(LIB.keys[_idx].tolist()); assert not (_nk & _test_truth), "held-out identity leaked into neighbours"; assert _q not in _nk
+print("neighbour leakage check passed on", min(25, len(SPLIT[1].spectra())), "held-out queries")
 """)
 
 # =============================================================== M9 (42-45)
 md(r"""
 ## M9 (cells 42-45): **definition pending**
-No reliable definition of M9 exists in the material I could read, so I do not invent one. Same slot mechanism as M8, plus
+No reliable definition of M9 exists in the material I could read, so I do not invent one. Slot mechanism (`PendingModule`, cell 39), plus
 `define_module()`: the hot-swap that proves a future module is absorbed by the integration layer, the ablation harness and the
 audit without code changes elsewhere. Cell 45 demonstrates that with a throw-away dummy module, then restores the empty slot.
 """)

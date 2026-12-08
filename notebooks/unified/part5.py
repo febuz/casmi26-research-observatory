@@ -79,12 +79,12 @@ md(r"""
   and the hard-fail recall check (a true molecule must never be `HARD_FAIL`).
 * **58 Ablation and gain report:** full model vs drop-one vs only-one per module, plus status-off (dropped columns are removed, not
   zeroed); paired bootstrap over spectra per module; the 0.70 target is reported as `NOT_PROVEN` unless real, held-out,
-  molecule-split data say otherwise. **Synthetic runs never produce a CASMI number.**
+  molecule-split data say otherwise; dev CV is never reported as a leaderboard score.
 * **59-60** MLflow/JSONL tracking, submission file, source-policy report and audit receipt (module status, untested real adapters).
 """)
 code(r"""
 # Cell 57: leakage suite (also builds the cached cross-validation folds)
-SCOPE = "SYNTHETIC_SMOKE_NOT_A_CASMI_SCORE" if DATA_MODE == "synthetic" else "REAL_MOLECULE_SPLIT_CV"
+SCOPE = f"REAL_DEV_MOLECULE_SPLIT_CV_{len(DATA['spectra'])}_QUERIES"
 LEAK = {}
 if DATA:
     prepare_cv(DATA["pairs"])
@@ -137,9 +137,9 @@ if DATA:
     GAIN = pd.DataFrame(rows); print(GAIN.to_string(index=False))
     full = float(ABL.loc[ABL.variant == "full", CFG["primary_metric"]].iloc[0])
     TARGET = dict(metric=CFG["primary_metric"], target=CFG["target_score"], measured=full, scope=SCOPE,
-                  verdict="NOT_PROVEN" if (DATA_MODE == "synthetic" or full < CFG["target_score"]) else "MET_ON_MOLECULE_SPLIT_CV_ONLY")
+                  verdict="NOT_PROVEN" if full < CFG["target_score"] else "MET_ON_DEV_MOLECULE_SPLIT_ONLY (leaderboard not asserted)")
     print(TARGET)
-    print("NOTE: scores above are plumbing checks on generated data. The official CASMI metric must be confirmed; mrr25 mirrors the dev metric named in the observatory README.")
+    print("NOTE: dev molecule-split CV on a sample of train identities with mass-window candidate lists; MRR@25 is the competition metric (datamodel v1). Not a leaderboard score.")
 """)
 
 # =============================================================== MLflow / audit 59-60
@@ -150,7 +150,7 @@ try:
 except ImportError: HAVE_MLFLOW = False
 class RunLogger:
     def __init__(self, experiment="casmi26-unified"):
-        self.run_id = time.strftime("%Y%m%dT%H%M%S") + f"-{PROFILE}-{DATA_MODE}"; self.path = WORK / "runs.jsonl"; self.ml = None
+        self.run_id = time.strftime("%Y%m%dT%H%M%S") + f"-{PROFILE}"; self.path = WORK / "runs.jsonl"; self.ml = None
         if HAVE_MLFLOW:
             try:       # SQLite store: MLflow's plain file store is in maintenance mode. Any MLflow failure falls back to the JSONL trail.
                 mlflow.set_tracking_uri(f"sqlite:///{(WORK / 'mlflow.db').resolve()}"); mlflow.set_experiment(experiment); self.ml = mlflow.start_run(run_name=self.run_id)
@@ -168,41 +168,57 @@ LOGGER = RunLogger()
 if DATA:
     metrics = {f"ablation.{r.variant.replace(':', '_')}.{k}": getattr(r, k) for r in ABL.itertuples() for k in ("top1", "top5", "mrr25")}
     metrics.update({f"gain.{r.module}": r.gain_mrr25 for r in GAIN.itertuples()}); metrics.update({f"leak.{k}": v for k, v in LEAK.items() if isinstance(v, float)})
-    rec = LOGGER.log(params=dict(profile=PROFILE, data_mode=DATA_MODE, scope=SCOPE, bio_flags=CFG["bio_flags"], modules=",".join(active_modules()), seed=SEED, fusion=("lgb" if HAVE_LGB else "numpy")),
+    rec = LOGGER.log(params=dict(profile=PROFILE, scope=SCOPE, bio_flags=CFG["bio_flags"], modules=",".join(active_modules()), seed=SEED, fusion=("lgb" if HAVE_LGB else "numpy")),
                      metrics=metrics, artifacts=[WORK / "ablation.csv"])
     print("logged run", rec["run_id"], "via", rec["backend"], "->", LOGGER.path)
 """)
 code(r"""
-# Cell 60: final fit, submission file, source-policy report and audit receipt
-def fit_final_and_rank(train_pairs, test_pairs):
-    parts, idx = oof_matrix(train_pairs); inv = np.argsort(idx)
-    Xtr = sparse.vstack([p.X for p in parts]).tocsr()[inv].toarray(); te = transform_modules(fit_modules(train_pairs), test_pairs)
-    model = AtlasFusion().fit(Xtr, train_pairs.label, group_sizes(train_pairs)); return final_rank(model.predict(te.dense()), te), te
+# Cell 60: final fit, outputs, source-policy report and audit receipt.
+def fit_final(train_pairs):
+    parts, idx = oof_matrix(train_pairs); inv = np.argsort(idx); Xtr = sparse.vstack([p.X for p in parts]).tocsr()[inv].toarray()
+    fitted = fit_modules(train_pairs); return AtlasFusion().fit(Xtr, train_pairs.label, group_sizes(train_pairs)), fitted
 
-prefix = "synthetic_" if DATA_MODE == "synthetic" else ""
-if DATA:
-    ranked, te_fm = fit_final_and_rank(*SPLIT)
-else:
-    raise SystemExit("real mode: attach the competition inputs, call load_real_spectra / load_reference_library / load_taxon_table, then build train/test PairTables")
-sub_path = WORK / f"{prefix}submission.csv"; ranked.to_csv(sub_path, index=False)
+def to_submission(ranked):
+    # competition format: molecule_id + up to 25 SMILES joined by ';', unique per metric_key (export SMILES = first-seen original SMILES)
+    rows = []
+    for qid, g in ranked.groupby("spec_id", sort=True):
+        g = g.sort_values("rank").drop_duplicates("mol_key").head(25); rows.append(dict(molecule_id=qid, smiles=";".join(MOL[k]["export_smiles"] for k in g.mol_key)))
+    sub = pd.DataFrame(rows); assert sub.molecule_id.is_unique and all(len({metric_identity(x)[0] for x in r.split(";")}) == len(r.split(";")) for r in sub.smiles); return sub
 
-violations = [s for s in USED_SOURCES if PROFILE not in SOURCES[s]["profiles"]]; assert not violations, violations
-if PROFILE == "own_only": assert not any(s.startswith("thirdparty:") for s in USED_SOURCES)
-policy = dict(profile=PROFILE, used={s: SOURCES[s] for s in sorted(USED_SOURCES)}, unverified_licences=sorted(s for s in USED_SOURCES if not SOURCES[s]["verified"]), violations=violations)
-(WORK / f"{prefix}source_policy_report.json").write_text(json.dumps(policy, indent=1, default=str))
+def build_test_pairs(test_df):
+    cat = pd.read_parquet(_find("training_candidate_catalog.parquet"), columns=["smiles", "mass"]).sort_values("mass").reset_index(drop=True); cm = cat.mass.to_numpy(); rows = []
+    spectra_for_test(test_df)
+    for qid in sorted(set(test_df.molecule_id.astype(str))):
+        q = SPECTRA[qid]; nm = neutral_mass(q.precursor_mz, q.adduct); w = nm * CFG["ppm_hard"] * 1e-6
+        lo, hi = np.searchsorted(cm, nm - w), np.searchsorted(cm, nm + w); keys = {register_molecule(sm) for sm in cat.smiles.iloc[lo:hi]} - {None}
+        rows += [(qid, k) for k in sorted(keys)]
+    d = pd.DataFrame(rows, columns=["spec_id", "mol_key"]); return PairTable(d.spec_id.values.astype(object), d.mol_key.values.astype(object))
 
-UNTESTED_REAL = ["M1.load_real_spectra", "M2.load_reference_library", "M3.load_taxon_table", "M4.backends(dreams,ultrams,fpnet)", "M5.external scorers(ICEBERG/GLACIER)",
-                 "BIO2/BIO3.load_bio_tables", "M6/M7 xtb quantum dimension", "TB.from_csv"]
-audit = dict(schema=1, run_id=LOGGER.run_id, profile=PROFILE, data_mode=DATA_MODE, scope=SCOPE,
-    claim=("PLUMBING CHECK ON GENERATED DATA: no CASMI score is claimed" if DATA_MODE == "synthetic" else "molecule-split CV on real data; official leaderboard score not asserted"),
-    env=dict(python=sys.version.split()[0], rdkit=rdkit.__version__, numpy=np.__version__, lightgbm=(lgb.__version__ if HAVE_LGB else None), mlflow=(mlflow.__version__ if HAVE_MLFLOW else None), cuda_devices=N_CUDA),
-    cfg_sha256=hashlib.sha256(json.dumps(CFG, sort_keys=True, default=str).encode()).hexdigest(),
+# 1) dev outputs (always): final model fitted on SPLIT[0], ranked on the held-out SPLIT[1]
+model, fitted = fit_final(SPLIT[0]); dev_te = transform_modules(fitted, SPLIT[1]); dev_ranked = final_rank(model.predict(dev_te.dense()), dev_te)
+dev_path = WORK / "dev_ranking.csv"; dev_ranked.to_csv(dev_path, index=False); outputs = dict(dev_ranking=str(dev_path))
+# 2) hidden-test submission: only inside the rerun (test.parquet present), with the pinned RDKit, and only when explicitly enabled
+test_p = _find("test.parquet", required=False)
+if os.environ.get("CASMI_WRITE_SUBMISSION") == "1":
+    assert test_p is not None, "CASMI_WRITE_SUBMISSION=1 but no test.parquet"; assert RDKIT_PINNED_OK, "refusing to write a submission with an unpinned RDKit"
+    full = DATA["pairs"]; model, fitted = fit_final(full); tp = build_test_pairs(pd.read_parquet(test_p)); te = transform_modules(fitted, tp)
+    sub = to_submission(final_rank(model.predict(te.dense()), te)); sub_path = WORK / "submission.csv"; sub.to_csv(sub_path, index=False)
+    outputs.update(submission=str(sub_path), submission_sha256=sha256_file(sub_path), submission_rows=len(sub), test_sha256=sha256_file(test_p))
+
+violations = [x for x in USED_SOURCES if PROFILE not in SOURCES[x]["profiles"]]; assert not violations, violations
+if PROFILE == "own_only": assert not any(x.startswith("thirdparty:") for x in USED_SOURCES)
+policy = dict(profile=PROFILE, used={x: SOURCES[x] for x in sorted(USED_SOURCES)}, track_tags=sorted({SOURCES[x]["tag"] for x in USED_SOURCES}),
+              unverified_licences=sorted(x for x in USED_SOURCES if not SOURCES[x]["verified"]), violations=violations)
+(WORK / "source_policy_report.json").write_text(json.dumps(policy, indent=1, default=str))
+UNTESTED = ["M4.backends(dreams,ultrams,fpnet)", "M5.external scorers(ICEBERG/GLACIER)", "M6/M7 xtb quantum dimension", "TB.from_csv", "CUDA path", "hidden-test path (test.parquet)"]
+audit = dict(schema=2, run_id=LOGGER.run_id, profile=PROFILE, scope=SCOPE, metric="MRR@25 (competition metric, datamodel v1)",
+    claim="molecule-split dev CV on real train identities; no leaderboard score asserted", rdkit=rdkit.__version__, rdkit_pinned_ok=RDKIT_PINNED_OK,
+    env=dict(python=sys.version.split()[0], numpy=np.__version__, lightgbm=(lgb.__version__ if HAVE_LGB else None), mlflow=(mlflow.__version__ if HAVE_MLFLOW else None), cuda_devices=N_CUDA),
+    cfg_sha256=hashlib.sha256(json.dumps(CFG, sort_keys=True, default=str).encode()).hexdigest(), inputs=DATA["input_sha256"],
     modules={n: dict(defined=MODULES[n].defined, n_features=len(MODULES[n].feature_names()), selftest=SELFTESTS.get(n)) for n in active_modules()},
-    definitions=DEFINITIONS, provisional=dict(M8P_enabled=CFG["enable_provisional_m8"]),
-    leakage=LEAK, ablation=ABL.to_dict("records") if len(ABL) else [], module_gain=GAIN.to_dict("records") if len(GAIN) else [], target=TARGET,
-    untested_real=UNTESTED_REAL, pending_modules=[n for n in MODULES if not MODULES[n].defined],
-    hard_fail_lists_fail_open=None, outputs=dict(submission=str(sub_path), submission_sha256=sha256_file(sub_path), rows=len(ranked)))
-(WORK / f"{prefix}audit.json").write_text(json.dumps(audit, indent=1, default=str))
-LOGGER.log(params=dict(final="written"), artifacts=[sub_path, WORK / f"{prefix}audit.json", WORK / f"{prefix}source_policy_report.json"]); LOGGER.close()
-print(json.dumps(dict(files=sorted(p.name for p in WORK.glob(prefix + "*")), pending=audit["pending_modules"], target=TARGET["verdict"], scope=SCOPE), indent=1))
+    definitions=DEFINITIONS, leakage=LEAK, ablation=ABL.to_dict("records"), module_gain=GAIN.to_dict("records"), target=TARGET,
+    untested=UNTESTED, pending_modules=[n for n in MODULES if not MODULES[n].defined], outputs=outputs)
+(WORK / "audit.json").write_text(json.dumps(audit, indent=1, default=str))
+LOGGER.log(params=dict(final="written"), artifacts=[dev_path, WORK / "audit.json", WORK / "source_policy_report.json"]); LOGGER.close()
+print(json.dumps(dict(outputs=outputs, pending=audit["pending_modules"], target=TARGET["verdict"], scope=SCOPE), indent=1))
 """)

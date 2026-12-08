@@ -11,8 +11,8 @@ MS/MS preprocessing, precursor neutral mass from the adduct, candidate mass erro
 Inputs: `SpectrumRec`. Output: `ModuleResult` (6 columns). Independent of every other module.
 """)
 code(r"""
-# Cell 7: M1 implementation
-SPECTRA: Dict[str, SpectrumRec] = dict(DATA["spectra"]) if DATA else {}
+# Cell 7: M1 implementation. SPECTRA holds one merged record per QUERY (see merge_query in cell 5).
+SPECTRA: Dict[str, SpectrumRec] = dict(DATA["spectra"])
 
 def preprocess(rec: SpectrumRec):
     keep = rec.mz <= rec.precursor_mz + 0.5
@@ -28,41 +28,34 @@ def spectral_entropy(it):
     return float(-(p * np.log(p)).sum())
 
 class M1Spectral(Module):
-    name = "M1"; _names = ["abs_ppm", "log1p_abs_ppm", "n_peaks", "entropy", "precursor_rel_int", "polarity"]
+    name = "M1"; _names = ["abs_ppm", "log1p_abs_ppm", "n_peaks", "entropy", "precursor_rel_int", "polarity", "n_spectra"]
     def feature_names(self): return self._names
     def transform(self, pairs, upstream=None):
-        cache, F, st, pen = {}, np.zeros((len(pairs), 6), np.float32), np.zeros(len(pairs), np.int8), np.zeros(len(pairs), np.float32)
+        cache, F, st, pen = {}, np.zeros((len(pairs), 7), np.float32), np.zeros(len(pairs), np.int8), np.zeros(len(pairs), np.float32)
         for i, (sid, key) in enumerate(zip(pairs.spec_id, pairs.mol_key)):
             rec = SPECTRA[sid]
             if sid not in cache:
                 mz, it = preprocess(rec); nm = neutral_mass(rec.precursor_mz, rec.adduct)
                 j = np.argmin(np.abs(mz - rec.precursor_mz)) if len(mz) else None
                 prel = float(it[j]) if j is not None and abs(mz[j] - rec.precursor_mz) < 0.02 else 0.0
-                cache[sid] = (nm, len(mz), spectral_entropy(it) if len(it) else 0.0, prel, polarity(rec.adduct))
-            nm, npk, ent, prel, pol = cache[sid]
-            err = abs(ppm(MOL[key]["mass"], nm))
-            F[i] = [err, math.log1p(err), npk, ent, prel, pol]
+                cache[sid] = (nm, len(mz), spectral_entropy(it) if len(it) else 0.0, prel, polarity(rec.adduct), rec.meta.get("n_spectra", 1))
+            nm, npk, ent, prel, pol, nsp = cache[sid]; err = abs(ppm(MOL[key]["mass"], nm))
+            F[i] = [err, math.log1p(err), npk, ent, prel, pol, nsp]
             if err > CFG["ppm_hard"]: st[i] = Status.HARD_FAIL
             elif err <= CFG["ppm_tol"]: st[i] = Status.HARD_PASS
             else: st[i] = Status.SOFT_PENALTY; pen[i] = (err - CFG["ppm_tol"]) / (CFG["ppm_hard"] - CFG["ppm_tol"])
-        return make_result(self.name, F, self._names, st, pen, real_assets=(DATA_MODE == "real"))
+        return make_result(self.name, F, self._names, st, pen, real_assets=True)
 register(M1Spectral())
 """)
 code(r"""
-# Cell 8: M1 real-data adapter (UNTESTED_REAL: no competition inputs in this session; schema is a contract, not a discovery)
-def load_real_spectra(df: "pd.DataFrame"):
-    # Expected columns: spec_id, precursor_mz, adduct, mz (list[float]), intensity (list[float]); optional organism_*.
-    need = {"spec_id", "precursor_mz", "adduct", "mz", "intensity"}
-    missing = need - set(df.columns)
-    if missing: raise ValueError(f"spectra frame lacks {sorted(missing)}; map the competition schema onto this contract first")
-    for r in df.itertuples(index=False):
-        SPECTRA[str(r.spec_id)] = SpectrumRec(str(r.spec_id), float(r.precursor_mz), str(r.adduct),
-                                              np.asarray(r.mz, float), np.asarray(r.intensity, float))
+# Cell 8: M1 input provenance (the loader is cell 5; the hidden test exists only inside Kaggle's rerun, so test queries use the same merge_query())
+print("M1 inputs:", DATA["input_sha256"], "| queries:", len(SPECTRA), "| mean spectra/query:", round(float(np.mean([r.meta["n_spectra"] for r in SPECTRA.values()])), 2))
+def spectra_for_test(test_df):
+    # Rerun path: test.parquet rows (molecule_id, spectrum_id, adduct, precursor_mz, ms2_mzs, ms2_normalized_intensities) -> one record per molecule_id
+    for qid, g in test_df.groupby("molecule_id", sort=True):
+        q = merge_query(str(qid), g.to_dict("records"))
+        if q is not None: SPECTRA[str(qid)] = q
     return len(SPECTRA)
-if DATA_MODE == "real":
-    _t = next(INPUT.rglob("test.parquet")); print("M1 real input:", _t, "sha256", sha256_file(_t)[:16])
-else:
-    print("M1 real adapter registered (not exercised in synthetic mode)")
 """)
 code(r"""
 # Cell 9: M1 self-test + shared helpers for the other self-tests
@@ -84,17 +77,16 @@ def list_percentile(res, pairs):
             ps.append((D[ix, j] < D[t[0], j]).mean() + 0.5 * ((D[ix, j] == D[t[0], j]).sum() - 1) / len(ix))
         out[n] = round(float(np.mean(ps)), 3) if ps else None
     return out
-SPLIT = holdout_split(DATA["pairs"]) if DATA else None
-if DATA:
-    rep, r = run_selftest(MODULES["M1"], *SPLIT); print(rep); print("signal:", list_percentile(r, SPLIT[1]))
+SPLIT = holdout_split(DATA["pairs"])
+rep, r = run_selftest(MODULES["M1"], *SPLIT); print(rep); print("signal:", list_percentile(r, SPLIT[1]))
 """)
 
 # =============================================================== M2 (10-13)
 md(r"""
 ## M2 Molecular Representation (cells 10-13)
-Molecule registry (InChIKey14, stereo stripped), RDKit descriptors, Morgan count fingerprints as **sparse uint16 CSR**,
-and an analog-similarity feature against a *training-fold-only* molecule library (molecule-split safe: a candidate never
-matches itself). Status: unparsable structure is `HARD_FAIL`, otherwise `UNKNOWN` (representation is evidence, not a verdict).
+Molecule registry keyed by `metric_key`, RDKit descriptors and Morgan count fingerprints as **sparse uint16 CSR**.
+Candidate-side only; library similarity is M8's job (a candidate-by-library Tanimoto at 2.4M scale is not computed here).
+Status: unparsable structure is `HARD_FAIL`, otherwise `UNKNOWN` (representation is evidence, not a verdict).
 """)
 code(r"""
 # Cell 11: M2 implementation
@@ -109,141 +101,140 @@ def descriptors(key):
     return _DESC[key]
 
 class M2Molecular(Module):
-    name = "M2"; _names = ["mass", "logp", "tpsa", "hbd", "hba", "rings", "rotatable", "sp3", "heavy", "fp_density", "analog_sim_max", "analog_sim_top3"]
-    def __init__(self): self.lib_keys, self.lib_fp = [], None
+    name = "M2"; _names = ["mass", "logp", "tpsa", "hbd", "hba", "rings", "rotatable", "sp3", "heavy", "fp_density"]
     def feature_names(self): return self._names
-    def fit(self, pairs):
-        if pairs.label is not None:
-            self.lib_keys = sorted({k for k, l in zip(pairs.mol_key, pairs.label) if l == 1})
-            self.lib_fp = fp_matrix(self.lib_keys) if self.lib_keys else None
-        return self
     def transform(self, pairs, upstream=None):
-        ukeys = sorted(set(pairs.mol_key.tolist())); ix = {k: i for i, k in enumerate(ukeys)}
-        sims = np.zeros((len(ukeys), 2), np.float32)
-        if self.lib_fp is not None and len(self.lib_keys):
-            T = tanimoto_csr(fp_matrix(ukeys), self.lib_fp)
-            for i, k in enumerate(ukeys):                      # a molecule is never its own analog (leak guard)
-                if k in self.lib_keys: T[i, self.lib_keys.index(k)] = 0.0
-            sims[:, 0] = T.max(1); sims[:, 1] = np.sort(T, 1)[:, -3:].mean(1)
-        F = np.array([np.concatenate([descriptors(k), sims[ix[k]]]) for k in pairs.mol_key], np.float32)
-        return make_result(self.name, F, self._names, np.zeros(len(pairs), np.int8), real_assets=(DATA_MODE == "real"))
+        F = np.array([descriptors(k) for k in pairs.mol_key], np.float32)
+        return make_result(self.name, F, self._names, np.zeros(len(pairs), np.int8), real_assets=True)
 register(M2Molecular())
 """)
 code(r"""
-# Cell 12: M2 real-data adapter: V39-style zero-trust library (manifest + SHA-256) -> molecule registry (UNTESTED_REAL)
-def load_reference_library(directory):
-    require_source("own:v39_assets")
-    man = verify_manifest(directory)                       # raises on any hash mismatch
-    ref = pd.read_parquet(next(Path(directory).rglob("references.parquet")))
-    if "smiles" not in ref.columns: raise ValueError("references.parquet needs a 'smiles' column")
-    n = sum(register_molecule(s) is not None for s in ref["smiles"].astype(str).unique())
-    return dict(manifest_files=len(man["files"]), registered=n)
-if DATA_MODE == "real":
-    _lib = next(INPUT.rglob("library_manifest.json")).parent; print(load_reference_library(_lib))
-else:
-    print("M2 real adapter registered (not exercised in synthetic mode)")
+# Cell 12: shared reference library = every TRAIN identity (metric_key x polarity), vector layout of monograph ch.120 section 4.1.
+# Used by M3 (neighbour kingdom agreement), M4 (ridge baseline) and M8 (analogue support). Fold safety: rows of held-out identities are masked.
+@dataclass
+class Library:
+    keys: np.ndarray; pol: np.ndarray; V: sparse.csr_matrix; B: sparse.csr_matrix         # B: binary Morgan bits per identity
+def build_library(train_df, max_identities=None):
+    keys, pols, rows, fps = [], [], [], []
+    pol_col = train_df.adduct.map(lambda a: ADDUCTS[a][1] if a in ADDUCTS else 0).values
+    d = train_df.assign(_pol=pol_col); d = d[d._pol != 0]
+    for n, ((k, p), g) in enumerate(d.groupby(["metric_key", "_pol"], sort=True)):
+        if max_identities and n >= max_identities: break
+        v = np.zeros(VEC_DIM, np.float32)
+        for mz, it, pm in zip(g.ms2_mzs.values, g.ms2_normalized_intensities.values, g.precursor_mz.values): v += spec_vec_dense(mz, it, pm)
+        nz = np.linalg.norm(v)
+        if nz == 0: continue
+        if register_molecule(g.normalized_smiles.iloc[0]) is None: continue
+        keys.append(k); pols.append(p); rows.append(sparse.csr_matrix(v / nz)); fps.append(fp_counts(k))
+    return Library(np.array(keys, object), np.array(pols, np.int8), sparse.vstack(rows).tocsr(), (sparse.vstack(fps) > 0).astype(np.float32).tocsr())
+t0 = time.time(); LIB = build_library(DATA["train"], CFG["library_max_identities"])
+print(f"library: {LIB.V.shape[0]} identity-polarity vectors, {LIB.V.nnz} nnz, {time.time()-t0:.0f}s")
+
+DEV_KEYS = frozenset(DATA["pairs"].truth_key.tolist())
+def exclusion_for(fit_pairs):
+    # identities that must be invisible to a model fitted on `fit_pairs`: every dev identity not in its training set (plus aliases collapse via metric_key)
+    return frozenset(DEV_KEYS - set(fit_pairs.truth_key.tolist())) if fit_pairs is not None and fit_pairs.truth_key is not None else frozenset()
+_EXMASK: Dict[int, np.ndarray] = {}
+def exclusion_mask(exclude):
+    h = hash(exclude)
+    if h not in _EXMASK: _EXMASK[h] = ~np.isin(LIB.keys, list(exclude)) if exclude else np.ones(len(LIB.keys), bool)
+    return _EXMASK[h]
+_NBR_CACHE: Dict[tuple, tuple] = {}
+def get_neighbours(qid, exclude, k=None):
+    # top-k spectral neighbours of query `qid` among allowed library identities of the same polarity; the query is never its own neighbour
+    k = k or CFG["snas_k"]; ck = (qid, hash(exclude), k)
+    if ck in _NBR_CACHE: return _NBR_CACHE[ck]
+    rec = SPECTRA[qid]; q = spec_vec_dense(rec.mz, rec.inten, rec.precursor_mz); q = q / max(np.linalg.norm(q), 1e-12)
+    sim = LIB.V @ q; ok = (LIB.pol == polarity(rec.adduct)) & (LIB.keys != qid) & exclusion_mask(exclude)
+    sim = np.where(ok, sim, -1.0); idx = np.argpartition(-sim, min(k, len(sim) - 1))[:k]; idx = idx[np.argsort(-sim[idx])]; idx = idx[sim[idx] > 0]
+    _NBR_CACHE[ck] = (idx, sim[idx]); return _NBR_CACHE[ck]
 """)
 code(r"""
-# Cell 13: M2 self-test (sparse uint16 CSR check, analog leak guard)
+# Cell 13: M2 self-test on a real molecule-grouped split (sparse uint16 CSR check)
 fpm = fp_matrix(list(MOL)[:5]); assert sparse.issparse(fpm) and fpm.dtype == np.uint16
-if DATA:
-    rep, r = run_selftest(MODULES["M2"], *SPLIT); print(rep); print("signal:", {k: v for k, v in list_percentile(r, SPLIT[1]).items() if k.startswith("analog")})
-    m2 = copy.deepcopy(MODULES["M2"]).fit(SPLIT[0]); assert not (set(m2.lib_keys) & set(SPLIT[1].truth_key.tolist())), "library contains test molecules"
+rep, r = run_selftest(MODULES["M2"], *SPLIT); print(rep)
 """)
 
 # =============================================================== M3 (14-17)
 md(r"""
 ## M3 Taxonomic Intelligence (cells 14-17) = BIO1
-LOTUS / NPAtlas / COCONUT-style occurrence knowledge: which taxa are known to produce which molecule, matched against the
-organism of the spectrum. Features: kingdom/family/genus match, record count. **Status:** no kingdom overlap with known
-producers is `SOFT_PENALTY` (biosynthetic implausibility); a molecule without records is `UNKNOWN`, never a fail.
+Natural-product kingdom evidence for the candidate (V39 quantized NP library: `meta.parquet` + `kingdom_mask.npy`, bit mask `& 15`) and its
+**agreement with the kingdoms of the query's spectral neighbours** (the query itself has no organism field in the competition data).
+**Status:** neighbours with kingdom evidence and zero overlap with the candidate is `SOFT_PENALTY` (biosynthetic implausibility); overlap is `HARD_PASS`;
+no evidence is `UNKNOWN`, never a fail.
 """)
 code(r"""
 # Cell 15: M3 implementation
-class TaxonIndex:
-    def __init__(self, records): self.rec = {k: list(v) for k, v in records.items()}          # key -> [(kingdom, family, genus)]
-    def lookup(self, key): return self.rec.get(key, [])
-TAXON = TaxonIndex(DATA["np_records"]) if DATA else TaxonIndex({})
-
+KINGDOM: Dict[str, int] = {}
 class M3Taxonomic(Module):
-    name = "M3"; sources = ("public:lotus", "public:npatlas", "public:coconut")
-    _names = ["has_records", "organism_known", "kingdom_match", "family_match", "genus_match", "log_n_records"]
+    name = "M3"; sources = ("own:v39_assets",)
+    _names = ["has_record", "n_kingdoms", "k_bit0", "k_bit1", "k_bit2", "k_bit3", "nbr_coverage", "nbr_agree"]
+    def __init__(self): self.exclude = frozenset()
     def feature_names(self): return self._names
+    def fit(self, pairs): self.exclude = exclusion_for(pairs); return self
     def transform(self, pairs, upstream=None):
-        F = np.zeros((len(pairs), 6), np.float32); st = np.zeros(len(pairs), np.int8); pen = np.zeros(len(pairs), np.float32)
+        F = np.zeros((len(pairs), 8), np.float32); st = np.zeros(len(pairs), np.int8); pen = np.zeros(len(pairs), np.float32); nb = {}
         for i, (sid, key) in enumerate(zip(pairs.spec_id, pairs.mol_key)):
-            org = SPECTRA[sid].meta.get("organism"); recs = TAXON.lookup(key)
-            km = fm = gm = 0.0
-            if org and recs:
-                km = float(any(r[0] == org[0] for r in recs)); fm = float(any(r[1] == org[1] for r in recs)); gm = float(any(r[2] == org[2] for r in recs))
-            F[i] = [bool(recs), org is not None, km, fm, gm, math.log1p(len(recs))]
-            if recs and org:
-                if km == 0: st[i] = Status.SOFT_PENALTY; pen[i] = 1.0
-                elif fm or gm: st[i] = Status.HARD_PASS
-        return make_result(self.name, F, self._names, st, pen, real_assets=(DATA_MODE == "real"))
+            if sid not in nb:
+                idx, sims = get_neighbours(sid, self.exclude); w = sims ** 2; km = np.array([KINGDOM.get(k, 0) & 15 for k in LIB.keys[idx]], int) if len(idx) else np.zeros(0, int)
+                nb[sid] = (w, km)
+            w, km = nb[sid]; mc = KINGDOM.get(key, 0) & 15; has = km > 0
+            cov = float(w[has].sum() / w.sum()) if len(w) and w.sum() > 0 else 0.0
+            agree = float((w[has] * ((km[has] & mc) > 0)).sum() / w[has].sum()) if has.any() and w[has].sum() > 0 else 0.0
+            F[i] = [mc > 0, bin(mc).count("1"), mc & 1, (mc >> 1) & 1, (mc >> 2) & 1, (mc >> 3) & 1, cov, agree]
+            if mc > 0 and has.any(): st[i], pen[i] = (Status.HARD_PASS, 0.0) if agree > 0 else (Status.SOFT_PENALTY, 1.0)
+        return make_result(self.name, F, self._names, st, pen, real_assets=True)
 register(M3Taxonomic())
 """)
 code(r"""
-# Cell 16: M3 real-data adapter (UNTESTED_REAL). Builds the TaxonIndex from LOTUS/NPAtlas-like tables.
-def load_taxon_table(df: "pd.DataFrame", source_id="public:lotus"):
-    require_source(source_id)
-    need = {"smiles", "kingdom", "family", "genus"}
-    if need - set(df.columns): raise ValueError(f"taxon table lacks {sorted(need - set(df.columns))}")
-    rec = collections.defaultdict(list)
-    for r in df.itertuples(index=False):
-        k = register_molecule(str(r.smiles))
-        if k: rec[k].append((r.kingdom, r.family, r.genus))
-    TAXON.rec.update(rec); return len(rec)
-print("M3 real adapter registered; sources gated by profile:", [s for s in M3Taxonomic.sources if PROFILE in SOURCES[s]["profiles"]])
+# Cell 16: M3 real assets: V39 quantized NP library (own asset). Missing assets stop the run: BIO1 flag is on in BIO5-11100.
+def load_np_kingdoms():
+    require_source("own:v39_assets"); km_p = _find("kingdom_mask.npy"); mp = km_p.parent / "meta.parquet"
+    if not mp.exists(): raise FileNotFoundError(f"{mp} missing next to kingdom_mask.npy")
+    km = np.load(km_p).astype(np.uint8); keys = pd.read_parquet(mp, columns=["ik14"])["ik14"].tolist(); assert len(keys) == len(km)
+    KINGDOM.update({k: int(v) for k, v in zip(keys, km.tolist()) if int(v) & 15}); return len(KINGDOM)
+print("M3 NP records with kingdom evidence:", load_np_kingdoms())
 """)
 code(r"""
-# Cell 17: M3 self-test
-if DATA:
-    rep, r = run_selftest(MODULES["M3"], *SPLIT); print(rep); print("signal:", list_percentile(r, SPLIT[1]))
+# Cell 17: M3 self-test (real split; neighbours of held-out identities never include held-out identities)
+rep, r = run_selftest(MODULES["M3"], *SPLIT); print(rep); print("signal:", list_percentile(r, SPLIT[1]))
 """)
 
 # =============================================================== M4 (18-21)
 md(r"""
 ## M4 Deep Molecular Embeddings (cells 18-21)
-Pluggable backends behind one interface: DreaMS / UltraMS / FPNet (gated by licence and assets) and an always-available
-**baseline**: a kernel-ridge map from binned spectrum (+ neutral-loss spectrum) to the molecular fingerprint bits.
-Features per backend: cosine, soft Tanimoto, bit log-likelihood between predicted and candidate fingerprint.
-Status is always `UNKNOWN` (soft evidence only). The baseline is fitted on training-fold spectra only.
+Pluggable backends behind one interface: DreaMS / UltraMS / FPNet (gated by profile, licence and assets) and an always-available
+**baseline**: a primal ridge map from the shared spectral vector (cell 5) to the molecular fingerprint bits, fitted on the **whole masked training library**
+(not just the dev queries). Features per backend: cosine, soft Tanimoto, bit log-likelihood between predicted and candidate fingerprint. Status `UNKNOWN` (soft evidence).
 """)
 code(r"""
 # Cell 19: M4 implementation
 class BackendUnavailable(RuntimeError): pass
-
-def spec_vector(rec):
-    mz, it = preprocess(rec); nb, w = CFG["embed_bins"], CFG["embed_bin_width"]; v = np.zeros(2 * nb, np.float32)
-    for m, x in zip(mz, it):
-        b = int(m // w)
-        if b < nb: v[b] += x
-        nl = int((rec.precursor_mz - m) // w)
-        if 0 <= nl < nb: v[nb + nl] += x
-    n = np.linalg.norm(v); return v / n if n > 0 else v
-
+_RIDGE: Dict[int, "RidgeFPBackend"] = {}
 class RidgeFPBackend:
     name = "baseline_ridge"
-    def fit(self, spec_ids, keys):
-        X = np.stack([spec_vector(SPECTRA[s]) for s in spec_ids]); Y = np.stack([(fp_counts(k) > 0).toarray()[0] for k in keys]).astype(np.float32)
-        self.X = X; self.alpha = np.linalg.solve(X @ X.T + CFG["ridge_lambda"] * np.eye(len(X)), Y - Y.mean(0)); self.mean = Y.mean(0); return self
-    def predict_bits(self, spec_id):
-        return np.clip(spec_vector(SPECTRA[spec_id]) @ self.X.T @ self.alpha + self.mean, 0.01, 0.99)
+    def fit_library(self, exclude):
+        h = hash(exclude)
+        if h in _RIDGE: self.__dict__.update(_RIDGE[h].__dict__); return self
+        ok = exclusion_mask(exclude); V, B = LIB.V[ok], LIB.B[ok]
+        ymean = np.asarray(B.mean(0)).ravel(); XtX = (V.T @ V).toarray() + CFG["ridge_lambda"] * np.eye(VEC_DIM, dtype=np.float32)
+        XtY = (V.T @ B).toarray() - np.outer(np.asarray(V.sum(0)).ravel(), ymean)
+        self.W = np.linalg.solve(XtX, XtY).astype(np.float32); self.ymean = ymean.astype(np.float32); _RIDGE[h] = self; return self
+    def predict_bits(self, qid):
+        rec = SPECTRA[qid]; q = spec_vec_dense(rec.mz, rec.inten, rec.precursor_mz); q = q / max(np.linalg.norm(q), 1e-12)
+        return np.clip(q @ self.W + self.ymean, 0.01, 0.99)
 
 def load_backend(name):
     if name == "baseline_ridge": return RidgeFPBackend()
     require_source("model:" + name)                      # licence/profile gate first
-    raise BackendUnavailable(f"{name}: weights/assets not attached in this session (UNTESTED_REAL)")
+    raise BackendUnavailable(f"{name}: weights/assets not attached in this run")
 
 class M4Embeddings(Module):
     name = "M4"; sources = ("model:dreams", "model:ultrams", "model:fpnet")
     def __init__(self, backends=("baseline_ridge",)): self.backends = tuple(backends); self.fitted = {}
     def feature_names(self): return [f"{b}.{s}" for b in self.backends for s in ("cos", "soft_tani", "loglik")]
     def fit(self, pairs):
-        pos = [(s, k) for s, k, l in zip(pairs.spec_id, pairs.mol_key, pairs.label) if l == 1]
-        if len(pos) < 5: raise ValueError("M4 needs >= 5 training positives")
-        self.fitted = {b: load_backend(b).fit([p[0] for p in pos], [p[1] for p in pos]) for b in self.backends}; return self
+        ex = exclusion_for(pairs); self.fitted = {b: load_backend(b).fit_library(ex) for b in self.backends}; return self
     def transform(self, pairs, upstream=None):
         F = np.zeros((len(pairs), 3 * len(self.backends)), np.float32); cache = {}
         for i, (sid, key) in enumerate(zip(pairs.spec_id, pairs.mol_key)):
@@ -251,15 +242,14 @@ class M4Embeddings(Module):
             for j, b in enumerate(self.backends):
                 if (b, sid) not in cache: cache[(b, sid)] = self.fitted[b].predict_bits(sid)
                 p = cache[(b, sid)]
-                cos = float(p @ bits / (np.linalg.norm(p) * np.linalg.norm(bits) + 1e-9))
-                soft = float(np.minimum(p, bits).sum() / (np.maximum(p, bits).sum() + 1e-9))
-                ll = float((bits * np.log(p) + (1 - bits) * np.log(1 - p)).mean())
-                F[i, 3 * j: 3 * j + 3] = [cos, soft, ll]
-        return make_result(self.name, F, self.feature_names(), real_assets=False)
+                F[i, 3 * j: 3 * j + 3] = [float(p @ bits / (np.linalg.norm(p) * np.linalg.norm(bits) + 1e-9)),
+                                          float(np.minimum(p, bits).sum() / (np.maximum(p, bits).sum() + 1e-9)),
+                                          float((bits * np.log(p) + (1 - bits) * np.log(1 - p)).mean())]
+        return make_result(self.name, F, self.feature_names(), real_assets=True)
 register(M4Embeddings())
 """)
 code(r"""
-# Cell 20: M4 real backends: loading is gated; this session has no weights, so they report BackendUnavailable (UNTESTED_REAL)
+# Cell 20: M4 external backends are gated; unavailable ones report it instead of being faked
 for _b in ("dreams", "ultrams", "fpnet"):
     try: load_backend(_b)
     except BackendUnavailable as e: print("M4 backend not available:", e)
@@ -267,8 +257,7 @@ for _b in ("dreams", "ultrams", "fpnet"):
 """)
 code(r"""
 # Cell 21: M4 self-test
-if DATA:
-    rep, r = run_selftest(MODULES["M4"], *SPLIT); print(rep); print("signal:", list_percentile(r, SPLIT[1]))
+rep, r = run_selftest(MODULES["M4"], *SPLIT); print(rep); print("signal:", list_percentile(r, SPLIT[1]))
 """)
 
 # =============================================================== M5 (22-25)

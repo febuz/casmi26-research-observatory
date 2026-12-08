@@ -1,15 +1,26 @@
 # Unified CASMI26 notebook (M1-M9 + BIO lane)
 
-`casmi26_unified_m1_m9.ipynb` is generated from `unified/part1..5.py` by `python notebooks/unified/build.py` (60 cells, no outputs stored).
-`python notebooks/unified/test_unified.py` executes the real notebook under both profiles and probes the profile gate
-(needs `numpy scipy pandas rdkit lightgbm nbformat nbclient ipykernel`; `mlflow` optional).
+`casmi26_unified_m1_m9.ipynb` is generated from `unified/part1..5.py` by `python notebooks/unified/build.py` (60 cells, no stored outputs).
 
-## Status, stated plainly
-* **Runs end to end on generated data only** (`DATA_MODE=synthetic`: isomer families, so mass alone cannot solve a list). Output files are prefixed `synthetic_` and the audit says `SYNTHETIC_SMOKE_NOT_A_CASMI_SCORE`. No CASMI number is claimed; the 0.70 target is reported `NOT_PROVEN`.
-* **M8 and M9 are pending slots.** Their definition was not found in the supplied notebooks or searchable repositories. `define_module()` swaps in a real implementation. `M8P` (analog spectral-library matching) is a disabled, clearly provisional assumption.
-* **Not exercised with real assets** (listed in `audit.json -> untested_real`): spectra loader, V39 library manifest loader, LOTUS/NPAtlas loader, DreaMS/UltraMS/FPNet backends, ICEBERG/GLACIER scorers, BIO2/BIO3 parquet loaders, xtb quantum dimension, Track B CSV adapter, CUDA path.
-* BIO4 (metabolic network) and BIO5 (cross-scale mapping) are pending slots, matching the inactive flags of the V39 `BIO5-11100` pattern (that reading of the pattern is an inference).
+## Real data only
+There is **no synthetic mode and no fallback**. Without the inputs, cell 5 stops with `FileNotFoundError ... there is no synthetic fallback`.
+Required under `CASMI_INPUT` (default `/kaggle/input`): `train.parquet` (columns `normalized_smiles, adduct, precursor_mz, ms2_mzs, ms2_normalized_intensities`),
+`training_candidate_catalog.parquet` (`smiles, mass`), the V39 NP library (`kingdom_mask.npy` + `meta.parquet`) and, with `bio_flags=11100`,
+`m2_enzyme_orthology.parquet` / `m3_molecule_alphafold.parquet`. Optional: a `*structure_cache*.parquet` (`smiles, metric_key, canonical_smiles`).
+Env: `CASMI_PROFILE` (`own_only`|`trackb_public`), `CASMI_N_QUERIES` (dev queries, default 2000), `CASMI_WRITE_SUBMISSION=1` (rerun only, pinned RDKit 2026.03.3 required).
+
+## Conventions taken from the private source repository
+Ranking unit = query (`molecule_id`); identity = `metric_key` (RemoveStereochemistry -> canonical tautomer -> InChIKey[:14]); metric = **MRR@25**;
+submission = `molecule_id` + up to 25 SMILES joined by `;`, unique per `metric_key`; molecule-split everywhere (held-out identities masked from the library, ridge, neighbours and rules).
+
+## M8 and M9
+* **M8** = analogue support through spectral neighbours in the training library (monograph ch. 120 section 4). The repository also uses "M8" for the later automatic *decision layer* (routing/abstention); that is **not** implemented here and the owner must say which meaning governs.
+* **M9** has no definition anywhere I could read: pending slot, `define_module()` hot-swap.
+
+## What has and has not been verified
+* Verified in this repo without any data (`CASMI_ALLOW_RDKIT_MISMATCH=1 python notebooks/unified/test_unified.py`): 60 cells, all compile, no undefined names, fail-fast without inputs, metric-identity invariants (stereo/tautomer), descriptors, generator recovery of a methylation, status algebra, slot neutrality, profile gate.
+* **Not run on real data**: everything that touches spectra (M1, M3-M5, M8, fusion, CV, ablation, audit). First real run happens on Kaggle; expect to fix schema details there. Scores are dev-CV on a sample of train identities, never leaderboard scores; the 0.70 target stays `NOT_PROVEN` until measured.
+* Untested adapters/paths are listed in `audit.json -> untested` (DreaMS/UltraMS/FPNet, ICEBERG/GLACIER, xtb, Track B CSV, CUDA, hidden-test path).
 
 ## Profiles and provenance
-* `CASMI_PROFILE=own_only` (default): any third-party source raises `PermissionError`.
-* `CASMI_PROFILE=trackb_public`: the Track B stack (V66AG lineage, STRAT, analog fusion, MassGuard, neural rank-1 swap) enters **only as the ranked-list output of the verbatim public notebooks** via `TrackBAdapter`; its code is not copied. Several of its components are CC BY-NC-SA 4.0 / NC, and the Track B notebook records that the sanpier stack may be used in 1 of the 2 final submissions. Licences marked `verified=False` in the source registry still need owner confirmation.
+`own_only` (default) raises on any third-party source. `trackb_public` admits Track B only as the ranked-list output of the verbatim public notebooks (never copied code); several of its components are CC BY-NC-SA 4.0 / NC. Track tags (`A`, `B`, `S`, `R`) follow datamodel v1; licences marked `verified=False` need owner confirmation.

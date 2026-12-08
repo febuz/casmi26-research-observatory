@@ -7,7 +7,7 @@ def code(s): CELLS.append(("code", s.strip("\n")))
 md(r"""
 ## Cross-module integration (cells 46-49)
 * **47 BIO lane.** `BIO1` = M3 (alias, no duplicate columns). `BIO2` enzyme orthology and `BIO3` molecule-AlphaFold follow the scoring
-  formulas of the V39 notebook (`BIO5-11100`, schema `ik14`, `n_sprot_enzymes`, `max_global_plddt`, ...). `BIO4` metabolic network and
+  formulas of the V39 code, loaded from its real BIO5 tables (`BIO5-11100`, schema `ik14`, `n_sprot_enzymes`, `max_global_plddt`, ...). `BIO4` metabolic network and
   `BIO5` cross-scale mapping were inactive in V39 and stay pending slots. Flag string in `CFG["bio_flags"]` (default `11100`).
 * **48 Feature matrix and status aggregation.** All module results are stacked into one sparse CSR matrix with per-module column slices and within-list
   z-score / rank-percentile transforms. Training features are produced **out-of-fold** (molecule-grouped), so a module fitted on a molecule never scores that molecule.
@@ -17,18 +17,8 @@ md(r"""
 code(r"""
 # Cell 46: BIO lane (BIO1 alias of M3; BIO2, BIO3 active by default; BIO4, BIO5 pending)
 BIO_TABLES: Dict[str, "pd.DataFrame"] = {}
-def synthetic_bio_tables(seed=SEED):
-    rng = np.random.default_rng(seed + 1); truths = set(DATA["pairs"].truth_key.tolist()); r2, r3 = [], []
-    for k in MOL:
-        if rng.random() < 0.25: continue
-        t = k in truths
-        r2.append(dict(ik14=k, is_hub_cofactor=False, n_sprot_enzymes=int(rng.poisson(3.0 if t else 1.5)), is_secondary_metab_ec=bool(rng.random() < (0.6 if t else 0.4))))
-        r3.append(dict(ik14=k, max_global_plddt=float(rng.uniform(55, 95)), max_frac_plddt_very_high=float(rng.uniform(0, 1)),
-                       has_afill_pocket=bool(rng.random() < (0.5 if t else 0.3)), min_afill_local_rmsd=float(rng.uniform(0.2, 3.0)), min_afill_clash_count=int(rng.integers(0, 6))))
-    BIO_TABLES["m2"] = pd.DataFrame(r2).set_index("ik14"); BIO_TABLES["m3"] = pd.DataFrame(r3).set_index("ik14")
-
-def load_bio_tables(directory):                       # UNTESTED_REAL: V39 BIO5 directory layout
-    require_source("own:v39_assets"); d = Path(directory)
+def load_bio_tables():                                 # V39 BIO5 directory layout (own asset)
+    require_source("own:v39_assets"); d = _find("m2_enzyme_orthology.parquet").parent
     BIO_TABLES["m2"] = pd.read_parquet(d / "m2_enzyme_orthology.parquet").set_index("ik14")
     BIO_TABLES["m3"] = pd.read_parquet(d / "m3_molecule_alphafold.parquet").set_index("ik14")
 
@@ -60,7 +50,7 @@ class BIO3AlphaFold(Module):
         return make_result(self.name, F, self._names, real_assets=False)
 
 BIO_FLAGS = CFG["bio_flags"]; assert len(BIO_FLAGS) == 5 and set(BIO_FLAGS) <= {"0", "1"}
-if DATA: synthetic_bio_tables()
+load_bio_tables() if BIO_FLAGS[1] == "1" or BIO_FLAGS[2] == "1" else None
 if BIO_FLAGS[1] == "1": register(BIO2EnzymeOrthology())
 if BIO_FLAGS[2] == "1": register(BIO3AlphaFold())
 register(PendingModule("BIO4", "metabolic network: inactive in V39 (flag 0); no definition provided"))
@@ -72,7 +62,7 @@ print("BIO lane flags", BIO_FLAGS, "| BIO1 == M3 (alias)")
 """)
 code(r"""
 # Cell 48: feature matrix, out-of-fold training features, status aggregation
-PIPELINE_ORDER = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "BIO2", "BIO3", "BIO4", "BIO5", "M8", "M8P", "M9", "TB"]
+PIPELINE_ORDER = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "BIO2", "BIO3", "BIO4", "BIO5", "M8", "M9", "TB"]
 def active_modules(): return [n for n in PIPELINE_ORDER if n in MODULES]
 
 @dataclass
