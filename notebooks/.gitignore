@@ -1,0 +1,4 @@
+casmi_work/
+mlruns/
+mlflow.db
+__pycache__/
