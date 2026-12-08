@@ -6,85 +6,102 @@ def code(s): CELLS.append(("code", s.strip("\n")))
 # =============================================================== M7 (30-37)
 md(r"""
 ## M7 Generative Chemical Space Engine (cells 30-37)
-**Multidimensional constraint-driven molecular discovery**, not feature engineering. Every candidate, retrieved or generated,
-is evaluated on six constraint dimensions and each dimension returns a status:
+**Constraint-driven molecular discovery**: generate candidate graphs inside a declared domain and reduce that domain with seven frameworks.
+Every concrete test has **one rule ID in exactly one framework**, so no test is counted twice (the frameworks overlap conceptually; the rules do not).
 
-| Dim | Constraint | Source of evidence |
+| # | Framework | Rules here (hard = may remove a candidate) |
 |---|---|---|
-| `chem` | elements, formula/mass window, valence (RDKit sanitisation), charge, topology (one fragment) | M1 mass error, RDKit |
-| `phys` | conformers, MMFF energy proxy, protonation/adduct plausibility, solvation/pH hooks | M6 |
-| `quant` | electrons, spin, orbitals, bond-dissociation | xtb hook; **UNKNOWN** when absent |
-| `struct` | ring strain, unspecified stereocentres, structural variants | RDKit |
-| `biosyn` | biosynthetic and taxonomic plausibility | M3 (+ BIO lane) |
-| `spec` | precursor and fragment agreement | M1, M5 |
+| 1 | chemical | CHEM-1 sanitisation/valence, CHEM-2 one component, CHEM-3 net-neutral parent, CHEM-4 allowed elements (all hard) |
+| 2 | physical | PHYS-1 3D embeddable (hard, failure = UNKNOWN), PHYS-2 adduct/protonation plausibility (soft) |
+| 3 | quantum-mechanical | QM-1 xtb gap/spin (UNKNOWN without an xtb binary) |
+| 4 | electronic-structure | EL-1 no unpaired electrons in a neutral parent (hard) |
+| 5 | stoichiometric | STOICH-1 neutral mass within `ppm_hard` of the query (hard), STOICH-2 isotope pattern (NOT_APPLICABLE: no MS1 in the data) |
+| 6 | stability/energy | STAB-1 strained small-ring load (soft) |
+| 7 | spectral consistency | SPEC-1 fragment explanation, SPEC-2 neutral-loss support (soft: incomplete fragmentation must never become FAIL) |
 
-Statuses `HARD_PASS`, `HARD_FAIL`, `SOFT_PENALTY`, `UNKNOWN` are preserved. Combination rule: any `HARD_FAIL` wins, then
-`SOFT_PENALTY`, then `HARD_PASS`; `UNKNOWN` never fails a candidate. M7 works with M5 and M6 (through `upstream`) and hands its
-candidates to Atlas Fusion (cells 50-53). Generation: formula/mass-constrained biochemical tailoring operators applied to seed
-molecules. This is a proposed architecture; its real-data value is **not yet validated**.
+Statuses: `HARD_PASS`, `HARD_FAIL`, `SOFT_PENALTY`, `UNKNOWN`, `NOT_APPLICABLE`. Only an applicable hard `HARD_FAIL` removes a candidate.
+Biosynthetic/taxonomic plausibility stays in M3 (not repeated here, to avoid double counting).
+
+**Reduction measurement (cell 37).** One population at a time: N0 = its unique (query, structure) pairs; Nj = N(j-1) ∩ Cj in a fixed order.
+Reported: per-framework FAIL counts, sequential Nj with conditional survival Nj/N(j-1) (undefined when the denominator is 0), union F = N0 - N7,
+unresolved U (no FAIL but an applicable hard rule UNKNOWN), reduction R = 100(1 - N7/N0)% and the deterministic range [F/N0, (F+U)/N0]
+(not a confidence interval), order dependence of marginal attribution, and the symmetric 1/k (Shapley) attribution of the union.
+Populations are never mixed: retrieved catalogue lists and generated candidates are reported separately, with truth retention where truth is known.
 """)
 code(r"""
-# Cell 31: constraint algebra and dimension registry
-DIM_FUNCS: Dict[str, Callable] = {}
-def dimension(name):
-    def deco(fn): DIM_FUNCS[name] = fn; return fn
+# Cell 31: rule registry (one rule ID -> one framework) and evaluation
+FRAMEWORKS = ("chem", "phys", "quantum", "electronic", "stoich", "stability", "spectral")
+M7_RULES: Dict[str, dict] = {}
+def rule(rule_id, framework, hard):
+    assert framework in FRAMEWORKS
+    def deco(fn):
+        assert rule_id not in M7_RULES, "duplicate rule id"; M7_RULES[rule_id] = dict(framework=framework, hard=hard, fn=fn); return fn
     return deco
 def col(res, name):
     return res.X[:, res.names.index(name)].toarray().ravel() if res is not None and name in res.names else None
-def unknown_dim(P): return np.zeros(P, np.int8), np.zeros(P, np.float32)
+def const(P, st, pen=0.0): return np.full(P, int(st), np.int8), np.full(P, pen, np.float32)
+def evaluate_rules(pairs, upstream):
+    ids = list(M7_RULES); S, Pn = [], []
+    for rid in ids:
+        st, pen = M7_RULES[rid]["fn"](pairs, upstream or {})
+        if not M7_RULES[rid]["hard"]: assert not (st == int(Status.HARD_FAIL)).any(), f"soft rule {rid} returned HARD_FAIL"
+        S.append(st); Pn.append(pen)
+    return ids, np.stack(S), np.stack(Pn)
 ALLOWED_ELEMENTS = {"C", "H", "N", "O", "P", "S", "F", "Cl", "Br", "I", "Se", "B", "Si"}
 """)
 code(r"""
-# Cell 32: chemical validity dimension
-@dimension("chem")
-def dim_chem(pairs, upstream):
-    P = len(pairs); st = np.full(P, int(Status.HARD_PASS), np.int8); pen = np.zeros(P, np.float32)
-    ppm_err = col(upstream.get("M1"), "abs_ppm")
-    for i, key in enumerate(pairs.mol_key):
-        m = MOL[key]["mol"]
-        bad = (len(Chem.GetMolFrags(m)) != 1                                   # topology: single connected component
-               or sum(a.GetFormalCharge() for a in m.GetAtoms()) != 0         # net charge of the neutral
-               or any(a.GetSymbol() not in ALLOWED_ELEMENTS for a in m.GetAtoms()))
-        if bad or (ppm_err is not None and ppm_err[i] > CFG["ppm_hard"]): st[i] = Status.HARD_FAIL
-        elif ppm_err is None: st[i] = Status.UNKNOWN
-    return st, pen
+# Cell 32: chemical and electronic-structure rules (hard)
+def _per_mol(pairs, test):
+    st = np.array([int(Status.HARD_FAIL) if test(MOL[k]["mol"]) else int(Status.HARD_PASS) for k in pairs.mol_key], np.int8); return st, np.zeros(len(st), np.float32)
+def _sanitize_fails(m):
+    try: Chem.SanitizeMol(Chem.Mol(m)); return False
+    except Exception: return True
+rule("CHEM-1-sanitize-valence", "chem", True)(lambda p, u: _per_mol(p, _sanitize_fails))
+rule("CHEM-2-single-component", "chem", True)(lambda p, u: _per_mol(p, lambda m: len(Chem.GetMolFrags(m)) != 1))
+rule("CHEM-3-net-neutral", "chem", True)(lambda p, u: _per_mol(p, lambda m: sum(a.GetFormalCharge() for a in m.GetAtoms()) != 0))
+rule("CHEM-4-allowed-elements", "chem", True)(lambda p, u: _per_mol(p, lambda m: any(a.GetSymbol() not in ALLOWED_ELEMENTS for a in m.GetAtoms())))
+rule("EL-1-no-unpaired-electrons", "electronic", True)(lambda p, u: _per_mol(p, lambda m: Descriptors.NumRadicalElectrons(m) > 0))
 """)
 code(r"""
-# Cell 33: physical and quantum dimensions
-@dimension("phys")
-def dim_phys(pairs, upstream):
-    r = upstream.get("M6")
-    if r is None: return unknown_dim(len(pairs))
-    ok, conf = col(r, "adduct_ok"), col(r, "conf_ok"); st = np.where(ok == 0, int(Status.SOFT_PENALTY), np.where(conf == 0, int(Status.UNKNOWN), int(Status.HARD_PASS))).astype(np.int8)
-    return st, (ok == 0).astype(np.float32)
-
-@dimension("quant")
-def dim_quant(pairs, upstream):
-    if not QUANTUM_AVAILABLE: return unknown_dim(len(pairs))          # declared UNKNOWN, never guessed
+# Cell 33: physical, quantum-mechanical and stability rules
+@rule("PHYS-1-3d-embeddable", "phys", True)
+def _phys1(pairs, up):
+    r = up.get("M6")
+    if r is None: return const(len(pairs), Status.UNKNOWN)
+    ok = col(r, "conf_ok"); return np.where(ok > 0, int(Status.HARD_PASS), int(Status.UNKNOWN)).astype(np.int8), np.zeros(len(pairs), np.float32)   # an embedding failure is UNKNOWN, never FAIL
+@rule("PHYS-2-adduct-protonation", "phys", False)
+def _phys2(pairs, up):
+    r = up.get("M6")
+    if r is None: return const(len(pairs), Status.UNKNOWN)
+    ok = col(r, "adduct_ok"); return np.where(ok > 0, int(Status.HARD_PASS), int(Status.SOFT_PENALTY)).astype(np.int8), (ok == 0).astype(np.float32)
+@rule("QM-1-xtb-gap-spin", "quantum", True)
+def _qm1(pairs, up):
+    if not QUANTUM_AVAILABLE: return const(len(pairs), Status.UNKNOWN)          # declared, never guessed
     raise NotImplementedError("map quantum_descriptors() (gap, spin, BDE) to statuses once xtb integration exists")
+_SMALL_RING = Chem.MolFromSmarts("[r3,r4]")
+@rule("STAB-1-small-ring-strain", "stability", False)
+def _stab1(pairs, up):
+    n = np.array([len(MOL[k]["mol"].GetSubstructMatches(_SMALL_RING)) for k in pairs.mol_key])
+    return np.where(n > 4, int(Status.SOFT_PENALTY), int(Status.HARD_PASS)).astype(np.int8), np.minimum(n / 8.0, 1.0).astype(np.float32) * (n > 4)
 """)
 code(r"""
-# Cell 34: structural, biosynthetic and spectrometric dimensions
-_SMALL_RING = Chem.MolFromSmarts("[r3,r4]")
-@dimension("struct")
-def dim_struct(pairs, upstream):
-    P = len(pairs); st = np.zeros(P, np.int8); pen = np.zeros(P, np.float32)
-    for i, key in enumerate(pairs.mol_key):
-        n = len(MOL[key]["mol"].GetSubstructMatches(_SMALL_RING))
-        if n > 4: st[i] = Status.SOFT_PENALTY; pen[i] = min(n / 8.0, 1.0)            # strained polycycles
-    return st, pen
-
-@dimension("biosyn")
-def dim_biosyn(pairs, upstream):
-    r = upstream.get("M3")
-    return unknown_dim(len(pairs)) if r is None else (r.status.copy(), r.penalty.copy())
-
-@dimension("spec")
-def dim_spec(pairs, upstream):
-    sts = [upstream[m] for m in ("M1", "M5") if m in upstream]
-    if not sts: return unknown_dim(len(pairs))
-    st = combine_status(np.stack([s.status for s in sts])); st[st == Status.HARD_FAIL] = Status.SOFT_PENALTY   # hard mass failure is charged to `chem`
-    return st, np.maximum.reduce([s.penalty for s in sts])
+# Cell 34: stoichiometric and spectral-consistency rules
+@rule("STOICH-1-precursor-mass", "stoich", True)
+def _st1(pairs, up):
+    e = col(up.get("M1"), "abs_ppm")
+    if e is None: return const(len(pairs), Status.UNKNOWN)
+    return np.where(e > CFG["ppm_hard"], int(Status.HARD_FAIL), int(Status.HARD_PASS)).astype(np.int8), np.zeros(len(pairs), np.float32)
+rule("STOICH-2-isotope-pattern", "stoich", True)(lambda p, u: const(len(p), Status.NOT_APPLICABLE))   # no MS1 isotope pattern in the competition data
+@rule("SPEC-1-fragment-explanation", "spectral", False)
+def _sp1(pairs, up):
+    r = up.get("M5")
+    if r is None: return const(len(pairs), Status.UNKNOWN)
+    st = r.status.copy(); st[st == int(Status.HARD_FAIL)] = int(Status.SOFT_PENALTY); return st, r.penalty.copy()
+@rule("SPEC-2-neutral-loss-support", "spectral", False)
+def _sp2(pairs, up):
+    u = col(up.get("M5"), "loss_unsupported")
+    if u is None: return const(len(pairs), Status.UNKNOWN)
+    return np.where(u >= 2, int(Status.SOFT_PENALTY), np.where(col(up["M5"], "loss_observed") > 0, int(Status.HARD_PASS), int(Status.UNKNOWN))).astype(np.int8), np.minimum(u / 3.0, 1.0).astype(np.float32)
 """)
 code(r"""
 # Cell 35: generation operators (biochemical tailoring as reaction SMARTS)
@@ -151,36 +168,70 @@ def expand_pairs(pairs, upstream_m1=None, n_seeds=3, max_new=10):
     o = np.argsort(out.spec_id.astype(str), kind="stable"); return out.take(o)
 """)
 code(r"""
-# Cell 37: M7 module (assembles all dimensions) + self-test of dimensions and generator
+# Cell 37: M7 module, seven-framework reduction funnel, self-test and generator check
 class M7Constraints(Module):
-    name = "M7"; DIMS = ("chem", "phys", "quant", "struct", "biosyn", "spec")
-    def feature_names(self): return [f"c_{d}_pen" for d in self.DIMS] + ["n_dims_fail", "n_dims_soft", "generated", "n_stereo_unspec"]
+    name = "M7"
+    def feature_names(self): return [f"fw_{f}_pen" for f in FRAMEWORKS] + ["n_hard_fail_rules", "n_soft_rules", "n_unknown_hard", "generated", "n_stereo_unspec"]
     def transform(self, pairs, upstream=None):
-        upstream = upstream or {}; P = len(pairs); sts, pens = [], []
-        for d in self.DIMS:
-            s, p = DIM_FUNCS[d](pairs, upstream); sts.append(s); pens.append(p)
-        S = np.stack(sts); Pn = np.stack(pens)
+        ids, S, Pn = evaluate_rules(pairs, upstream); hard = np.array([M7_RULES[r]["hard"] for r in ids])
+        fw = np.array([M7_RULES[r]["framework"] for r in ids]); pen = np.stack([Pn[fw == f].max(0) if (fw == f).any() else np.zeros(len(pairs)) for f in FRAMEWORKS])
         stereo = np.array([len(Chem.FindMolChiralCenters(MOL[k]["mol"], includeUnassigned=True, useLegacyImplementation=False)) for k in pairs.mol_key], np.float32)
         gen = np.array([k in GENERATED for k in pairs.mol_key], np.float32)
-        F = np.column_stack([Pn.T, (S == Status.HARD_FAIL).sum(0), (S == Status.SOFT_PENALTY).sum(0), gen, stereo])
-        return make_result(self.name, F, self.feature_names(), combine_status(S), Pn.max(0),
-                           dim_status={d: S[i].tolist() for i, d in enumerate(self.DIMS)} if P <= 5 else None, real_assets=False)
+        F = np.column_stack([pen.T, (S == Status.HARD_FAIL).sum(0), (S == Status.SOFT_PENALTY).sum(0), ((S == Status.UNKNOWN) & hard[:, None]).sum(0), gen, stereo])
+        return make_result(self.name, F, self.feature_names(), combine_status(S), Pn.max(0), real_assets=True)
 register(M7Constraints())
+
+def funnel_from_fails(fail, unknown, order=FRAMEWORKS):
+    # fail: {framework: bool[P]} (any hard rule of that framework FAILs); unknown: bool[P] (an applicable hard rule is UNKNOWN). Pure arithmetic.
+    P = len(unknown); anyf = np.zeros(P, bool); alive = np.ones(P, bool); seq = []
+    for f in order: anyf |= fail[f]
+    for f in order:
+        prev = int(alive.sum()); alive &= ~fail[f]; now = int(alive.sum())
+        seq.append(dict(framework=f, removed_here=prev - now, N=now, conditional_survival=(now / prev if prev else None)))
+    k = sum(fail[f].astype(int) for f in order); F = int(anyf.sum()); U = int((~anyf & unknown).sum())
+    return dict(N0=P, N7=P - F, F=F, U=U, reduction_pct=(100 * F / P if P else None),
+                reduction_range_pct=((100 * F / P, 100 * (F + U) / P) if P else None), excluded_abs=F,
+                marginal_fail={f: int(fail[f].sum()) for f in order}, sequential=seq,
+                shapley_1_over_k={f: float((fail[f] / np.maximum(k, 1)).sum()) for f in order})
+
+def funnel(pairs, upstream, label):
+    ids, S, _ = evaluate_rules(pairs, upstream); hard = [M7_RULES[r]["hard"] for r in ids]
+    fail = {f: np.zeros(len(pairs), bool) for f in FRAMEWORKS}; unk = np.zeros(len(pairs), bool)
+    for r, h, st in zip(ids, hard, S):
+        if not h: continue
+        fail[M7_RULES[r]["framework"]] |= st == int(Status.HARD_FAIL); unk |= st == int(Status.UNKNOWN)
+    out = funnel_from_fails(fail, unk); rev = funnel_from_fails(fail, unk, order=FRAMEWORKS[::-1])
+    assert rev["N7"] == out["N7"], "the union cannot depend on order"
+    out.update(population=label, unique_structures=len(set(pairs.mol_key.tolist())), queries=len(set(pairs.spec_id.tolist())),
+               order_dependence={f"{a['framework']}": (a["removed_here"], b["removed_here"]) for a in out["sequential"] for b in rev["sequential"] if a["framework"] == b["framework"]})
+    if pairs.label is not None and pairs.label.sum():
+        t = pairs.label == 1; anyf = np.zeros(len(pairs), bool)
+        for f in FRAMEWORKS: anyf |= fail[f]
+        out["truth_pairs"] = int(t.sum()); out["truth_retained"] = int((t & ~anyf).sum())
+    return out
 
 def upstream_for(pairs, fit_pairs=None):
     up = {}
     for n in ("M1", "M3", "M5", "M6"):
         m = copy.deepcopy(MODULES[n]); m = m.fit(fit_pairs) if fit_pairs is not None else m; up[n] = m.transform(pairs)
     return up
+
+M7_FUNNEL = {}
 if DATA:
-    up = upstream_for(SPLIT[1]); rep, r = run_selftest(MODULES["M7"], *SPLIT, upstream=up); print(rep)
-    print("signal:", {k: v for k, v in list_percentile(r, SPLIT[1]).items() if k in ("c_chem_pen", "c_phys_pen", "c_biosyn_pen", "c_spec_pen", "n_dims_fail")})
-    # generator: a methylation of 4-(hydroxymethyl)phenol must be recoverable from its mass
-    seed = register_molecule("Oc1ccc(CO)cc1"); want = register_molecule("COc1ccc(CO)cc1")
-    got = generate([seed], MOL[want]["mass"], tol_ppm=5, max_steps=1)
-    assert want in got and GENERATED[want][1] == ("O_methylation",), (want, got[:5]); print("generator ok:", len(got), "mass-matched products, includes", MOL[want]["smiles"])
-    # hard-fail algebra: unreachable mass must be HARD_FAIL on `chem`
-    assert Status.HARD_FAIL in set(r.status.tolist())
+    up = upstream_for(SPLIT[1], SPLIT[0]); rep, r = run_selftest(MODULES["M7"], *SPLIT, upstream=up); print(rep)
+    # population A: retrieved catalogue lists of the held-out queries (truth known)
+    M7_FUNNEL["retrieved"] = funnel(SPLIT[1], up, "retrieved catalogue candidates (held-out dev queries)")
+    # population B: ONLY the newly generated structures for a subset of held-out queries (never mixed with A)
+    qs = SPLIT[1].spectra()[: CFG.get("m7_funnel_queries", 200)]; sub = SPLIT[1].take(np.where(np.isin(SPLIT[1].spec_id, qs))[0])
+    orig = set(zip(sub.spec_id.tolist(), sub.mol_key.tolist())); ex = expand_pairs(sub)
+    gi = np.array([(s_, k_) not in orig for s_, k_ in zip(ex.spec_id.tolist(), ex.mol_key.tolist())])
+    if gi.any():
+        gp = ex.take(np.where(gi)[0]); M7_FUNNEL["generated"] = funnel(gp, upstream_for(gp, SPLIT[0]), "generated candidates only")
+    for k_, v_ in M7_FUNNEL.items(): print(k_, {x: v_[x] for x in ("N0", "N7", "F", "U", "reduction_pct", "reduction_range_pct", "truth_retained", "truth_pairs") if x in v_})
+    (WORK / "m7_funnel.json").write_text(json.dumps(M7_FUNNEL, indent=1, default=str))
+# generator check on real molecules: a methylation of 4-(hydroxymethyl)phenol must be recoverable from its mass
+_seed = register_molecule("Oc1ccc(CO)cc1"); _want = register_molecule("COc1ccc(CO)cc1")
+assert _want in generate([_seed], MOL[_want]["mass"], tol_ppm=5, max_steps=1) and GENERATED[_want][1] == ("O_methylation",)
 """)
 
 # =============================================================== M8 (38-41)

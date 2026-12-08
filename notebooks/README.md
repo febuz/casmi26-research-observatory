@@ -13,6 +13,9 @@ Env: `CASMI_PROFILE` (`own_only`|`trackb_public`), `CASMI_N_QUERIES` (dev querie
 Ranking unit = query (`molecule_id`); identity = `metric_key` (RemoveStereochemistry -> canonical tautomer -> InChIKey[:14]); metric = **MRR@25**;
 submission = `molecule_id` + up to 25 SMILES joined by `;`, unique per `metric_key`; molecule-split everywhere (held-out identities masked from the library, ridge, neighbours and rules).
 
+## M7: seven frameworks and the reduction funnel
+Chemical, physical, quantum-mechanical, electronic-structure, stoichiometric, stability/energy, spectral consistency. Each concrete test has one rule ID in one framework; only applicable hard FAILs remove candidates; missing evidence is UNKNOWN or NOT_APPLICABLE. Cell 37 reports per population (retrieved lists and generated candidates, never mixed): N0, sequential Nj with conditional survival, union F = N0 - N7, unresolved U, R = 100(1 - N7/N0)% with the range [F/N0, (F+U)/N0], order dependence and 1/k (Shapley) attribution, plus truth retention. Written to `m7_funnel.json` and `audit.json`. No reduction percentage exists until that cell has run on real data.
+
 ## M8 and M9
 * **M8** = analogue support through spectral neighbours in the training library (monograph ch. 120 section 4). The repository also uses "M8" for the later automatic *decision layer* (routing/abstention); that is **not** implemented here and the owner must say which meaning governs.
 * **M9** has no definition anywhere I could read: pending slot, `define_module()` hot-swap.

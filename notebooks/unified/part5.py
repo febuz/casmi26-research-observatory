@@ -216,7 +216,7 @@ audit = dict(schema=2, run_id=LOGGER.run_id, profile=PROFILE, scope=SCOPE, metri
     env=dict(python=sys.version.split()[0], numpy=np.__version__, lightgbm=(lgb.__version__ if HAVE_LGB else None), mlflow=(mlflow.__version__ if HAVE_MLFLOW else None), cuda_devices=N_CUDA),
     cfg_sha256=hashlib.sha256(json.dumps(CFG, sort_keys=True, default=str).encode()).hexdigest(), inputs=DATA["input_sha256"],
     modules={n: dict(defined=MODULES[n].defined, n_features=len(MODULES[n].feature_names()), selftest=SELFTESTS.get(n)) for n in active_modules()},
-    definitions=DEFINITIONS, leakage=LEAK, ablation=ABL.to_dict("records"), module_gain=GAIN.to_dict("records"), target=TARGET,
+    definitions=DEFINITIONS, m7_funnel=M7_FUNNEL, leakage=LEAK, ablation=ABL.to_dict("records"), module_gain=GAIN.to_dict("records"), target=TARGET,
     untested=UNTESTED, pending_modules=[n for n in MODULES if not MODULES[n].defined], outputs=outputs)
 (WORK / "audit.json").write_text(json.dumps(audit, indent=1, default=str))
 LOGGER.log(params=dict(final="written"), artifacts=[dev_path, WORK / "audit.json", WORK / "source_policy_report.json"]); LOGGER.close()

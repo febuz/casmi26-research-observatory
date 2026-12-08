@@ -84,10 +84,11 @@ print(json.dumps(dict(profile=PROFILE, rdkit=getattr(rdkit, "__version__", None)
 code(r"""
 # Cell 3: data contracts shared by every module. NOTE: `spec_id` in PairTable/SPECTRA is the QUERY id (molecule_id): one list per query.
 class Status(enum.IntEnum):
-    UNKNOWN = 0; HARD_PASS = 1; SOFT_PENALTY = 2; HARD_FAIL = 3
+    UNKNOWN = 0; HARD_PASS = 1; SOFT_PENALTY = 2; HARD_FAIL = 3; NOT_APPLICABLE = 4
 
 def combine_status(stack):
-    # Worst wins: HARD_FAIL > SOFT_PENALTY > HARD_PASS > UNKNOWN. UNKNOWN never fails a candidate (only an applicable, justified hard FAIL removes one).
+    # Worst wins: HARD_FAIL > SOFT_PENALTY > HARD_PASS > UNKNOWN. UNKNOWN and NOT_APPLICABLE never fail a candidate
+    # (only an applicable, justified hard FAIL removes one; missing data, uncertain adducts or failed calculations stay UNKNOWN).
     s = np.atleast_2d(np.asarray(stack)); out = np.zeros(s.shape[1], np.int8)
     for st in (Status.HARD_PASS, Status.SOFT_PENALTY, Status.HARD_FAIL): out[(s == int(st)).any(0)] = int(st)
     return out

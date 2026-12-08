@@ -58,6 +58,26 @@ def test_units():
     assert want in got and ns["GENERATED"][want][1] == ("O_methylation",)
     S = ns["Status"]; c = ns["combine_status"]
     assert list(c([[0, 1, 1, 2], [0, 0, 2, 3]])) == [0, 1, 2, 3], "UNKNOWN<PASS<SOFT<FAIL"
+    assert list(c([[4, 4, 1], [0, 2, 4]])) == [0, 2, 1], "NOT_APPLICABLE is neutral"
+    # M7: one rule id per framework, real molecules hit the hard rules they should
+    assert set(r["framework"] for r in ns["M7_RULES"].values()) == set(ns["FRAMEWORKS"]) and len(ns["FRAMEWORKS"]) == 7
+    P = ns["PairTable"]; import numpy as np
+    keys = [R(x) for x in ("CCO", "[CH3]", "C[N+](C)(C)C", "CCO.CC(=O)O", "C[Hg]C")]
+    pt = P(np.array(["q"] * len(keys), object), np.array(keys, object))
+    ids, S, _ = ns["evaluate_rules"](pt, {}); F = int(S.max()) and {r: S[i].tolist() for i, r in enumerate(ids)}
+    fail = lambda rid: [v == 3 for v in F[rid]]
+    assert fail("EL-1-no-unpaired-electrons") == [False, True, False, False, False]
+    assert fail("CHEM-3-net-neutral")[2] and fail("CHEM-2-single-component")[3] and fail("CHEM-4-allowed-elements")[4]
+    assert set(F["STOICH-1-precursor-mass"]) == {0} and set(F["STOICH-2-isotope-pattern"]) == {4} and set(F["QM-1-xtb-gap-spin"]) == {0}, "missing evidence must be UNKNOWN / NOT_APPLICABLE, never FAIL"
+    # funnel arithmetic on the illustrative counts of the paper review (1000 candidates: A rejects 160, B 120, 40 both; 60 unresolved). Arithmetic check, not a CASMI measurement.
+    n = 1000; a = np.zeros(n, bool); b = np.zeros(n, bool); a[:160] = True; b[120:240] = True; unk = np.zeros(n, bool); unk[300:360] = True
+    fails = {f: np.zeros(n, bool) for f in ns["FRAMEWORKS"]}; fails["chem"] = a; fails["stoich"] = b
+    fu = ns["funnel_from_fails"](fails, unk)
+    assert fu["F"] == 240 and fu["N7"] == 760 and fu["reduction_pct"] == 24.0 and fu["reduction_range_pct"] == (24.0, 30.0)
+    assert fu["shapley_1_over_k"]["chem"] == 140 and fu["shapley_1_over_k"]["stoich"] == 100
+    rev = ns["funnel_from_fails"](fails, unk, order=ns["FRAMEWORKS"][::-1]); ra = {x["framework"]: x["removed_here"] for x in rev["sequential"]}
+    fa = {x["framework"]: x["removed_here"] for x in fu["sequential"]}; assert (fa["chem"], fa["stoich"]) == (160, 80) and (ra["chem"], ra["stoich"]) == (120, 120) and rev["N7"] == 760
+    z = ns["funnel_from_fails"]({f: np.zeros(0, bool) for f in ns["FRAMEWORKS"]}, np.zeros(0, bool)); assert z["reduction_pct"] is None, "0/0 must stay undefined"
     # slots and hot-swap contract
     p = ns["PendingModule"]("M9", "pending"); r = p.transform(type("P", (), {"__len__": lambda s: 7})()); assert r.X.shape == (7, 0) and set(r.status.tolist()) == {0}
     # profile gate (own_only default)
