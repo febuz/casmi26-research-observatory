@@ -23,7 +23,7 @@ Chemical, physical, quantum-mechanical, electronic-structure, stoichiometric, st
 ## What has and has not been verified
 * Verified in this repo without any data (`CASMI_ALLOW_RDKIT_MISMATCH=1 python notebooks/unified/test_unified.py`): 60 cells, all compile, no undefined names, fail-fast without inputs, metric-identity invariants (stereo/tautomer), descriptors, generator recovery of a methylation, status algebra, slot neutrality, profile gate.
 * **Not run on real data**: everything that touches spectra (M1, M3-M5, M8, fusion, CV, ablation, audit). First real run happens on Kaggle; expect to fix schema details there. Scores are dev-CV on a sample of train identities, never leaderboard scores; the 0.70 target stays `NOT_PROVEN` until measured.
-* Untested adapters/paths are listed in `audit.json -> untested` (DreaMS/UltraMS/FPNet, ICEBERG/GLACIER, xtb, Track B CSV, CUDA, hidden-test path).
+* Untested adapters/paths are listed in `audit.json -> untested` (DreaMS/UltraMS/FPNet, ICEBERG/GLACIER, Track B CSV, CUDA, hidden-test path). QM-1 uses GFN2-xTB via `tblite` (checked here on caffeine: gap 3.36 eV); on Kaggle the tblite wheel must be attached offline, otherwise QM-1 stays UNKNOWN.
 
 ## Profiles and provenance
 `own_only` (default) raises on any third-party source. `trackb_public` admits Track B only as the ranked-list output of the verbatim public notebooks (never copied code); several of its components are CC BY-NC-SA 4.0 / NC. Track tags (`A`, `B`, `S`, `R`) follow datamodel v1; licences marked `verified=False` need owner confirmation.

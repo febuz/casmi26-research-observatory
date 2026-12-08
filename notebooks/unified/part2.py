@@ -323,13 +323,14 @@ if DATA:
 md(r"""
 ## M6 Thermodynamics & 3D Geometry (cells 26-29)
 ETKDG conformers + MMFF94 energies (cached per molecule), Boltzmann conformer entropy, radius of gyration, PMI shape descriptors,
-and protonation-state plausibility for the observed adduct (basic/acidic sites). **MMFF energies are a proxy, not Gibbs energies**;
-a GFN2-xTB hook is used only if an `xtb` binary exists, otherwise quantum/Gibbs terms stay `UNKNOWN`.
+and protonation-state plausibility for the observed adduct (basic/acidic sites). **MMFF energies are a proxy, not Gibbs energies**.
+Cell 28 adds GFN2-xTB single points (tblite) on the lowest MMFF conformer: total energy, HOMO-LUMO gap and SCF convergence, used by M7 rule QM-1
+under a per-call budget. Without tblite, or beyond the budget, the quantum evidence stays `UNKNOWN`.
 **Status:** adduct not plausible for the structure is `SOFT_PENALTY`; conformer generation failure is `UNKNOWN`.
 """)
 code(r"""
 # Cell 27: M6 implementation
-XTB = shutil.which("xtb")
+
 _BASIC = [Chem.MolFromSmarts(s) for s in ("[NX3;!$(NC=O);!$(N-a);!$(N-S(=O)=O);!$(N=*)]", "[nX2]", "[NX2]=[CX3]-[NX3]", "[NX3]-a")]
 _ACID = [Chem.MolFromSmarts(s) for s in ("[CX3](=O)[OX2H1]", "[OX2H]-c", "[SX4](=O)(=O)[OX2H]", "c1nn[nH]n1")]
 _CONF: Dict[str, np.ndarray] = {}
@@ -363,16 +364,41 @@ class M6Thermo3D(Module):
             if ok == 0: st[i] = Status.SOFT_PENALTY; pen[i] = 1.0
             elif cs[6] == 0: st[i] = Status.UNKNOWN
             else: st[i] = Status.HARD_PASS
-        return make_result(self.name, F, self._names, st, pen, xtb_available=bool(XTB), real_assets=False)
+        return make_result(self.name, F, self._names, st, pen, real_assets=True)
 register(M6Thermo3D())
 """)
 code(r"""
-# Cell 28: M6 quantum hook. Without an xtb binary the quantum/Gibbs dimension stays UNKNOWN (declared, not faked).
-QUANTUM_AVAILABLE = bool(XTB)
+# Cell 28: GFN2-xTB single points via tblite (budgeted). Missing package, failed embedding or non-convergence -> None (UNKNOWN), never a guess.
+try:
+    from tblite.interface import Calculator as _XTBCalc; QUANTUM_AVAILABLE = True; require_source("software:tblite")
+except ImportError:
+    QUANTUM_AVAILABLE = False
+BOHR = 0.52917721092; HARTREE_EV = 27.211386245988
+QM_CACHE: Dict[str, Optional[dict]] = {}
 def quantum_descriptors(key):
-    if not QUANTUM_AVAILABLE: return None                # M7 maps None -> Status.UNKNOWN
-    raise NotImplementedError("xtb integration: write xyz from the lowest MMFF conformer, run `xtb --gfn 2 --alpb water`, parse energy/gap")
-print("xtb binary:", XTB or "absent -> quantum constraints are UNKNOWN")
+    if key in QM_CACHE: return QM_CACHE[key]
+    out = None; m0 = MOL[key]["mol"]
+    if QUANTUM_AVAILABLE and m0.GetNumHeavyAtoms() <= CFG["qm_max_heavy"]:
+        try:
+            m = Chem.AddHs(m0); ps = AllChem.ETKDGv3(); ps.randomSeed = SEED
+            if AllChem.EmbedMolecule(m, ps) == 0:
+                AllChem.MMFFOptimizeMolecule(m, maxIters=500)
+                num = np.array([a.GetAtomicNum() for a in m.GetAtoms()]); xyz = m.GetConformer().GetPositions() / BOHR
+                n_el = int(num.sum() - sum(a.GetFormalCharge() for a in m.GetAtoms()))
+                calc = _XTBCalc(CFG["qm_method"], num, xyz, charge=float(sum(a.GetFormalCharge() for a in m.GetAtoms())), uhf=n_el % 2)
+                calc.set("verbosity", 0); r = calc.singlepoint()
+                e, occ = np.asarray(r.get("orbital-energies")), np.asarray(r.get("orbital-occupations")) > 1e-3
+                out = dict(energy_eh=float(r.get("energy")), energy_per_heavy=float(r.get("energy")) / max(m0.GetNumHeavyAtoms(), 1),
+                           gap_ev=float((e[~occ].min() - e[occ].max()) * HARTREE_EV) if occ.any() and (~occ).any() else None, n_electrons=n_el)
+        except Exception:
+            out = None                                    # includes SCF non-convergence
+    QM_CACHE[key] = out; return out
+def quantum_batch(keys, budget=None):
+    # compute at most `budget` new molecules (sorted order: deterministic); the rest stay UNKNOWN for this call
+    budget = CFG["qm_budget_per_call"] if budget is None else budget; todo = [k for k in sorted(set(keys)) if k not in QM_CACHE][:budget]
+    for k in todo: quantum_descriptors(k)
+    return {k: QM_CACHE.get(k) for k in keys}
+print("GFN2-xTB (tblite):", "available" if QUANTUM_AVAILABLE else "absent -> QM-1 stays UNKNOWN")
 """)
 code(r"""
 # Cell 29: M6 self-test

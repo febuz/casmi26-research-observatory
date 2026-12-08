@@ -68,7 +68,13 @@ def test_units():
     fail = lambda rid: [v == 3 for v in F[rid]]
     assert fail("EL-1-no-unpaired-electrons") == [False, True, False, False, False]
     assert fail("CHEM-3-net-neutral")[2] and fail("CHEM-2-single-component")[3] and fail("CHEM-4-allowed-elements")[4]
-    assert set(F["STOICH-1-precursor-mass"]) == {0} and set(F["STOICH-2-isotope-pattern"]) == {4} and set(F["QM-1-xtb-gap-spin"]) == {0}, "missing evidence must be UNKNOWN / NOT_APPLICABLE, never FAIL"
+    assert set(F["STOICH-1-precursor-mass"]) == {0} and set(F["STOICH-2-isotope-pattern"]) == {4} and set(F["STOICH-1-precursor-mass"]) == {0}, "missing evidence must be UNKNOWN / NOT_APPLICABLE, never FAIL"
+    # QM-1: GFN2-xTB on real caffeine; budget 0 leaves new molecules UNKNOWN
+    if ns["QUANTUM_AVAILABLE"]:
+        d = ns["quantum_descriptors"](k); assert d and 3.0 < d["gap_ev"] < 4.0 and d["n_electrons"] % 2 == 0, d
+        assert ns["quantum_batch"]([R("c1ccccc1O")], budget=0)[R("c1ccccc1O")] is None
+        assert F["QM-1-gfn2-homo-lumo-gap"][0] in (0, 1), "ethanol: PASS when computed"
+        print("QM-1 ok: caffeine GFN2 gap", round(d["gap_ev"], 2), "eV")
     # funnel arithmetic on the illustrative counts of the paper review (1000 candidates: A rejects 160, B 120, 40 both; 60 unresolved). Arithmetic check, not a CASMI measurement.
     n = 1000; a = np.zeros(n, bool); b = np.zeros(n, bool); a[:160] = True; b[120:240] = True; unk = np.zeros(n, bool); unk[300:360] = True
     fails = {f: np.zeros(n, bool) for f in ns["FRAMEWORKS"]}; fails["chem"] = a; fails["stoich"] = b

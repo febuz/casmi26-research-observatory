@@ -64,6 +64,7 @@ CFG = dict(
                     "CH3OH": 32.026215, "HCOOH": 46.005479, "C6H10O5": 162.052824},
     soft_penalty_weight=1.0, primary_metric="mrr25", target_score=0.70,
     n_dev_queries=int(os.environ.get("CASMI_N_QUERIES", 2000)), max_candidates=200, library_max_identities=None,
+    qm_method="GFN2-xTB", qm_min_gap_ev=0.5, qm_max_heavy=60, qm_budget_per_call=2000,   # QM-1: budgeted single points (expensive evidence, top-K style)
     use_trackb=False, trackb_dir=None, bio_flags="11100", cv_folds=4, inner_folds=3, pinned_rdkit="2026.03.3",
 )
 try:
@@ -157,6 +158,7 @@ SOURCES = {
  "model:ultrams":    dict(kind="model", tag="S", profiles=("trackb_public",), license="UltraMS-Search exception: at most one final submission", verified=False),
  "model:fpnet":      dict(kind="model", tag="B?", profiles=("trackb_public",), license="verify", verified=False),
  "model:iceberg_glacier": dict(kind="model", tag="B?", profiles=("trackb_public",), license="verify (public inputs in Track B)", verified=False),
+ "software:tblite":  dict(kind="software", tag="A", profiles=("own_only", "trackb_public"), license="tblite (GFN2-xTB), LGPL-3.0-or-later: verify; offline wheel must be attached on Kaggle", verified=False),
  "thirdparty:trackb_v66ag_stack": dict(kind="code-output", tag="B", profiles=("trackb_public",),
         license="mixed; several components CC BY-NC-SA 4.0 / NC (see Track B source registry)", verified=True,
         note="sanpier stack allowed in at most 1 of 2 final submissions (owner exception)"),

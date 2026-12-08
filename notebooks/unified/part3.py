@@ -13,7 +13,7 @@ Every concrete test has **one rule ID in exactly one framework**, so no test is 
 |---|---|---|
 | 1 | chemical | CHEM-1 sanitisation/valence, CHEM-2 one component, CHEM-3 net-neutral parent, CHEM-4 allowed elements (all hard) |
 | 2 | physical | PHYS-1 3D embeddable (hard, failure = UNKNOWN), PHYS-2 adduct/protonation plausibility (soft) |
-| 3 | quantum-mechanical | QM-1 xtb gap/spin (UNKNOWN without an xtb binary) |
+| 3 | quantum-mechanical | QM-1 GFN2-xTB HOMO-LUMO gap below `qm_min_gap_ev` (soft); no tblite, over budget, no embedding or no SCF convergence = UNKNOWN |
 | 4 | electronic-structure | EL-1 no unpaired electrons in a neutral parent (hard) |
 | 5 | stoichiometric | STOICH-1 neutral mass within `ppm_hard` of the query (hard), STOICH-2 isotope pattern (NOT_APPLICABLE: no MS1 in the data) |
 | 6 | stability/energy | STAB-1 strained small-ring load (soft) |
@@ -74,10 +74,16 @@ def _phys2(pairs, up):
     r = up.get("M6")
     if r is None: return const(len(pairs), Status.UNKNOWN)
     ok = col(r, "adduct_ok"); return np.where(ok > 0, int(Status.HARD_PASS), int(Status.SOFT_PENALTY)).astype(np.int8), (ok == 0).astype(np.float32)
-@rule("QM-1-xtb-gap-spin", "quantum", True)
+@rule("QM-1-gfn2-homo-lumo-gap", "quantum", False)
 def _qm1(pairs, up):
-    if not QUANTUM_AVAILABLE: return const(len(pairs), Status.UNKNOWN)          # declared, never guessed
-    raise NotImplementedError("map quantum_descriptors() (gap, spin, BDE) to statuses once xtb integration exists")
+    # soft: a near-degenerate frontier gap is unusual for a stable closed-shell neutral parent, but not proof of impossibility
+    q = quantum_batch(pairs.mol_key.tolist()); st = np.zeros(len(pairs), np.int8); pen = np.zeros(len(pairs), np.float32)
+    for i, k in enumerate(pairs.mol_key):
+        d = q.get(k)
+        if d is None or d.get("gap_ev") is None: continue
+        if d["gap_ev"] < CFG["qm_min_gap_ev"]: st[i] = Status.SOFT_PENALTY; pen[i] = 1.0 - d["gap_ev"] / CFG["qm_min_gap_ev"]
+        else: st[i] = Status.HARD_PASS
+    return st, pen
 _SMALL_RING = Chem.MolFromSmarts("[r3,r4]")
 @rule("STAB-1-small-ring-strain", "stability", False)
 def _stab1(pairs, up):

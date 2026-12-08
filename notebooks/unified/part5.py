@@ -210,7 +210,7 @@ if PROFILE == "own_only": assert not any(x.startswith("thirdparty:") for x in US
 policy = dict(profile=PROFILE, used={x: SOURCES[x] for x in sorted(USED_SOURCES)}, track_tags=sorted({SOURCES[x]["tag"] for x in USED_SOURCES}),
               unverified_licences=sorted(x for x in USED_SOURCES if not SOURCES[x]["verified"]), violations=violations)
 (WORK / "source_policy_report.json").write_text(json.dumps(policy, indent=1, default=str))
-UNTESTED = ["M4.backends(dreams,ultrams,fpnet)", "M5.external scorers(ICEBERG/GLACIER)", "M6/M7 xtb quantum dimension", "TB.from_csv", "CUDA path", "hidden-test path (test.parquet)"]
+UNTESTED = ["M4.backends(dreams,ultrams,fpnet)", "M5.external scorers(ICEBERG/GLACIER)", "TB.from_csv", "CUDA path", "hidden-test path (test.parquet)"]
 audit = dict(schema=2, run_id=LOGGER.run_id, profile=PROFILE, scope=SCOPE, metric="MRR@25 (competition metric, datamodel v1)",
     claim="molecule-split dev CV on real train identities; no leaderboard score asserted", rdkit=rdkit.__version__, rdkit_pinned_ok=RDKIT_PINNED_OK,
     env=dict(python=sys.version.split()[0], numpy=np.__version__, lightgbm=(lgb.__version__ if HAVE_LGB else None), mlflow=(mlflow.__version__ if HAVE_MLFLOW else None), cuda_devices=N_CUDA),
